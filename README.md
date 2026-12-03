@@ -19,7 +19,7 @@ Barbarian is a Windows desktop app for building Suite products with [bari](https
 
 | Action | What it does |
 | --- | --- |
-| Select a profile name | Loads its settings. A tick and orange edge mark every profile that matches the current settings. Profiles follow the selected worktree. |
+| Select a profile name | Loads its settings. The product and goal align to the right beside the action buttons. On narrow rows they move below the name. Hover over the name for the full command. A tick and orange edge mark every profile that matches the current settings. Profiles follow the selected worktree. |
 | Package a product | Select **Pack** and click the cube. Barbarian rebuilds the product, runs any enabled tests, then calls `bari pack`. If a step fails or is stopped, subsequent steps do not run. The cube's tooltip explains when the product has no packager for its goal. |
 | Play | Launches the existing product EXE under `target`, including one built outside Barbarian. |
 | Open in Visual Studio | Runs `bari vs` for the profile's product and goal in the selected worktree. After successful generation, Barbarian opens the selected solution (automatic, with tests, plain or an explicit path). This also works before the first `.sln` exists. For a product with declared tests, bari may generate only the `-withtests.sln` variant. An explicitly selected plain solution must exist under `target`. |
@@ -75,7 +75,7 @@ dotnet run --project src/Barbarian.Desktop
 Use PowerShell 7 to build the self-contained Windows installer and update feed.
 
 ```powershell
-./scripts/Pack.ps1 -Version 1.0.0
+./scripts/Pack.ps1 -Version 1.0.1
 ```
 
 The installer, portable ZIP and Velopack packages are written to `artifacts/releases`.

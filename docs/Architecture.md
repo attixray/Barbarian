@@ -1,6 +1,6 @@
 # Barbarian Architecture
 
-Barbarian 1.0.0 runs as a C# / .NET 10 Avalonia application on Windows x64. `Barbarian.Desktop` owns the windows, notification-area icon and application lifetime. `Barbarian.Core` owns Suite metadata, commands, run state, imports and persistence. The desktop starts bari through the core runner, using the active Suite worktree as the process working directory. Bari interprets and builds the Suite. Barbarian reads the metadata it needs for selection and validation. [Application specification](Specification.md)
+Barbarian 1.0 runs as a C# / .NET 10 Avalonia application on Windows x64. `Barbarian.Desktop` owns the windows, notification-area icon and application lifetime. `Barbarian.Core` owns Suite metadata, commands, run state, imports and persistence. The desktop starts bari through the core runner, using the active Suite worktree as the process working directory. Bari interprets and builds the Suite. Barbarian reads the metadata it needs for selection and validation. [Application specification](Specification.md)
 
 ## Components and ownership
 

@@ -38,11 +38,16 @@ public sealed partial class MainWindow
             solution.Click += async (_, _) => await GenerateAndOpenSolutionAsync(profile);
             var copy = ui.CopyCommandButton(this, () => CommandPlan(profile.Settings));
             var more = ProfileMenu(profile);
+            var nameText = ui.Text(profile.Name);
+            nameText.TextWrapping = TextWrapping.Wrap;
+            var values = ui.Muted("");
+            values.TextAlignment = TextAlignment.Right;
+            values.TextWrapping = TextWrapping.Wrap;
             var name = new Button
             {
-                Content = ui.FullText(profile.Name),
+                Content = new ProfileRowLabel(nameText, values),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Left,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
                 Padding = new Thickness(3, 5)
@@ -57,21 +62,18 @@ public sealed partial class MainWindow
             var actions = DesktopUi.Horizontal(5);
             foreach (var button in new Control[] { build, play, solution, copy, more })
                 actions.Children.Add(button);
-            var values = ui.FullText("");
-            values.Foreground = ui.Secondary;
             var check = DesktopUi.Icon("Check", ui.Accent, 15);
             check.Margin = new Thickness(9, 0);
             var line = new Grid
             {
-                ColumnDefinitions = new ColumnDefinitions("Auto,4*,4*,Auto"),
+                ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
                 ColumnSpacing = 5,
                 MinHeight = Settings.FontSize + 21,
                 Margin = new Thickness(1, 1, 5, 1)
             };
             line.Children.Add(check);
             DesktopUi.Add(line, name, 0, 1);
-            DesktopUi.Add(line, values, 0, 2);
-            DesktopUi.Add(line, actions, 0, 3);
+            DesktopUi.Add(line, actions, 0, 2);
 
             var row = new Border { Child = line, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 0, 3) };
             profileRows.Children.Add(row);
@@ -114,7 +116,6 @@ public sealed partial class MainWindow
             var context = Details(row.Profile.Name, settings.Product, settings.Goal, worktree?.Path, command,
                 product.Path, DesktopLabels.LaunchIssueText(ui, product.Issue), buildIssue);
             row.Values.Text = DetailsInline(settings.Product, settings.Goal);
-            DesktopUi.Describe(row.Values, row.Values.Text, context);
             DesktopUi.Describe(row.Name, row.Profile.Name, context);
             DesktopUi.Describe(row.Build, operation, Details(operation, command, active, buildIssue));
             row.Build.IsEnabled = buildIssue.Length == 0;

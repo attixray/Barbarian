@@ -30,9 +30,14 @@ internal static class ProfileDialog
         body.Margin = new Thickness(16, 11);
         var nameLabel = ui.T("Profile name", "Profilnév");
         var profileName = DesktopUi.Entry(nameLabel, profile?.Name);
-        profileName.Resources["TextControlPlaceholderForegroundFocused"] = ui.Secondary;
-        profileName.Resources["TextControlPlaceholderForegroundPointerOver"] = ui.Secondary;
-        profileName.Resources["TextControlPlaceholderOpacity"] = 0.9;
+        profileName.TemplateApplied += (_, e) =>
+        {
+            if (e.NameScope.Find("PART_Watermark") is TextBlock suggestion)
+            {
+                suggestion.Foreground = ui.ProfileNameHint;
+                suggestion.Opacity = 1;
+            }
+        };
         if (profile is null)
         {
             dialog.Opened += (_, _) => profileName.Focus();

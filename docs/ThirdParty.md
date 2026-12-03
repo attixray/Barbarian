@@ -1,6 +1,6 @@
 # Third-party components
 
-Barbarian 1.0.0 is a self-contained Windows x64 desktop application. The installer and portable ZIP include the .NET runtime, the application license in `LICENSE` and notices for the bundled libraries.
+Barbarian 1.0 is a self-contained Windows x64 desktop application. The installer and portable ZIP include the .NET runtime, the application license in `LICENSE` and notices for the bundled libraries.
 
 | Component | Purpose | Notices |
 | --- | --- | --- |

@@ -23,6 +23,7 @@ internal sealed partial class DesktopUi(UserSettings settings)
     internal SolidColorBrush Surface { get; } = new();
     internal SolidColorBrush Foreground { get; } = new();
     internal SolidColorBrush Secondary { get; } = new();
+    internal SolidColorBrush ProfileNameHint { get; } = new();
     internal SolidColorBrush Border { get; } = new();
     internal SolidColorBrush Accent { get; } = new();
     internal SolidColorBrush AccentText { get; } = new();
@@ -59,6 +60,7 @@ internal sealed partial class DesktopUi(UserSettings settings)
         Paint(Surface, dark, "#303030", "#FAF9F8");
         Paint(Foreground, dark, "#ECEAE8", "#242322");
         Paint(Secondary, dark, "#C2BDB8", "#5A534E");
+        Paint(ProfileNameHint, dark, "#929292", "#626262");
         Paint(Border, dark, "#645C56", "#BEB5AF");
         Paint(Accent, dark, "#FF994F", "#A54512");
         Paint(AccentText, dark, "#261811", "#FFFFFF");

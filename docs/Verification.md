@@ -1,5 +1,11 @@
 # Windows x64 verification
 
+## Barbarian 1.0.1 release
+
+- Native pixel checks reproduced the bright resting suggestion in both the New profile and Edit profile dialogs. With the fix, the suggestion rendered as `#929292` in dark mode and `#626262` in light mode, whether the field was idle, hovered or focused. Accepting it with Tab produced regular text and advanced focus to Product.
+- Verified that the long profile name, right-aligned product and goal, and five action buttons fit on a single row in the standard 766-DIP window. At a narrower width and font size 18, the name wrapped and its details moved below it. All five action buttons stayed within their row. The name button still loads the profile and exposes its full command in the tooltip.
+- The Release build completed with zero warnings and errors. All 114 automated tests passed.
+
 ## Barbarian 1.0.0 release
 
 - All 114 automated tests passed on Windows. The Release build completed with zero warnings and errors.
