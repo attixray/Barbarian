@@ -348,6 +348,23 @@ public sealed class WorkflowCoreTests
     }
 
     [Fact]
+    public void DiskFullExceptionCountsOnceAndIncludesItsStackInErrorFilter()
+    {
+        var log = new BuildLog();
+        log.Append("  SmartCore.csproj -> target/SmartCore.dll");
+        log.Append("System.IO.IOException: There is not enough space on the disk.");
+        log.Append("   at System.IO.File.Copy(String sourceFileName, String destFileName, Boolean overwrite)");
+        log.SetFilters(showErrors: true, showWarnings: false);
+
+        var snapshot = log.Snapshot();
+        Assert.Equal(1, snapshot.ErrorCount);
+        Assert.Equal(1, snapshot.FirstErrorIndex);
+        Assert.Collection(snapshot.Lines,
+            header => Assert.Equal(LogSeverity.Error, header.Severity),
+            frame => Assert.Equal(LogSeverity.Detail, frame.Severity));
+    }
+
+    [Fact]
     public void FiltersAreSharedAndPreserveHintGroupsAndDiagnosticTotals()
     {
         var log = new BuildLog();
@@ -359,9 +376,12 @@ public sealed class WorkflowCoreTests
         log.Append("\u001b[33mWarning: NaviCube object second\u001b[0m");
         log.Append("\u001b[33mHints:\u001b[0m");
         log.Append("    Inspect the second model");
+        log.Append("");
+        log.Append("  Determining projects to restore...");
+        log.Append("  Example.csproj -> target/Example.dll");
         log.Append("Build completed.");
         var unfiltered = log.Snapshot();
-        Assert.Equal(9, unfiltered.Lines.Count);
+        Assert.Equal(12, unfiltered.Lines.Count);
         Assert.Equal(2, unfiltered.WarningCount);
         Assert.Equal(LogSeverity.Detail, unfiltered.Lines[3].Severity);
         Assert.Equal("Warning: NaviCube object second", unfiltered.Lines[5].Text);
@@ -374,13 +394,15 @@ public sealed class WorkflowCoreTests
         Assert.Equal(2, errors.Lines.Count);
         Assert.Equal(2, errors.WarningCount);
         Assert.Equal(1, errors.ErrorCount);
-        Assert.Equal(9, errors.FirstErrorIndex);
+        Assert.Equal(12, errors.FirstErrorIndex);
         log.SetFilters(showErrors: true, showWarnings: true);
-        Assert.Equal(9, log.Snapshot().Lines.Count);
+        Assert.Equal(10, log.Snapshot().Lines.Count);
+        Assert.DoesNotContain("restore", log.GetVisibleText());
+        Assert.DoesNotContain("Example.dll", log.GetVisibleText());
         Assert.DoesNotContain("Starting", log.GetVisibleText(), StringComparison.Ordinal);
         Assert.Contains("    Inspect the second model", log.GetVisibleText(), StringComparison.Ordinal);
         log.SetFilters(showErrors: false, showWarnings: false);
-        Assert.Equal(11, log.Snapshot().Lines.Count);
+        Assert.Equal(14, log.Snapshot().Lines.Count);
     }
 }
 

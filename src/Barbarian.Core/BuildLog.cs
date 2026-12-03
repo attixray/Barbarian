@@ -163,6 +163,11 @@ public sealed partial class BuildLog
                 warningLines.Add(line);
                 diagnosticLines.Add(line);
             }
+
+            if (group.InHints && string.IsNullOrWhiteSpace(clean))
+            {
+                group.Reset();
+            }
         }
 
         BuildEvents.Raise(Changed);
@@ -185,7 +190,7 @@ public sealed partial class BuildLog
             return severity.StartsWith("warn", StringComparison.OrdinalIgnoreCase) ? LogSeverity.Warning : LogSeverity.Error;
         }
 
-        if (BariFailure().IsMatch(text))
+        if (BariFailure().IsMatch(text) || ExceptionHeader().IsMatch(text))
         {
             return LogSeverity.Error;
         }
@@ -209,6 +214,9 @@ public sealed partial class BuildLog
 
     [GeneratedRegex(@"\bhas cycle\b|^\s*(?:\[[^\]]+\]\s*)?no results\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex BariFailure();
+
+    [GeneratedRegex(@"^\s*(?:Unhandled exception\.\s+)?(?:[A-Za-z_]\w*\.)+(?:[A-Za-z_]\w*)?Exception:", RegexOptions.CultureInvariant)]
+    private static partial Regex ExceptionHeader();
 
     [GeneratedRegex(@"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-_]", RegexOptions.CultureInvariant)]
     private static partial Regex TerminalCodes();
