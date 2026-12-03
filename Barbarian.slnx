@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Barbarian.Core/Barbarian.Core.csproj" />
+    <Project Path="src/Barbarian.Desktop/Barbarian.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/"><Project Path="tests/Barbarian.Tests/Barbarian.Tests.csproj" /></Folder>
+</Solution>

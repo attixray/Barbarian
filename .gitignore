@@ -1,0 +1,9 @@
+bin/
+obj/
+artifacts/
+.vs/
+*.user
+*.suo
+TestResults/
+# Keep early private planning screenshots local. Public documentation uses the current design.
+/docs/images/bari-ui-*.png

@@ -1,0 +1,83 @@
+# Barbarian
+
+Barbarian is a Windows desktop app for building Suite products with [bari](https://github.com/p5ych08illy/bari). Choose a Git worktree and run a saved build profile. The same row can launch an existing product EXE or regenerate the product solution and open it in Visual Studio.
+
+**[Download the Windows x64 installer](https://github.com/attixray/Barbarian/releases/latest/download/Barbarian-win-Setup.exe)** · [Portable ZIP](https://github.com/attixray/Barbarian/releases/latest/download/Barbarian-win-Portable.zip) · [Release notes](https://github.com/attixray/Barbarian/releases/latest)
+
+![Barbarian in dark mode with three profiles and a completed build and test run](docs/images/barbarian-desktop.png)
+
+## First build
+
+1. Select **Browse** and choose the checkout containing `suite.yaml`. Pick the branch in **Worktree**. The folder button opens it in Explorer, and the branch button opens it in your Git client.
+2. Open **Settings → External tools** and locate your existing `bari.exe` if needed. SourceGit is the default Git client. A custom client can receive the selected directory through `{worktree}`.
+3. Select **New profile** and choose a product and build goal from the alphabetically sorted lists. An empty name field suggests a title when you create a profile or clear an existing name while editing. Press **Tab** to accept it or enter your own name. Select **Save**. Choose **Build**, **Rebuild** or **Pack** in the **Saved profiles** header, then click the cube beside the profile. The selector only changes the mode and remembers it across restarts.
+4. To run tests after a successful build, select **Run tests after build**. **Solution to open** independently controls whether the Visual Studio button opens a solution with or without test projects.
+
+![New profile with a suggested name, separate test options and a CMD preview](docs/images/barbarian-profile.png)
+
+## Working with profiles
+
+| Action | What it does |
+| --- | --- |
+| Select a profile name | Loads its settings. A tick and orange edge mark every profile that matches the current settings. Profiles follow the selected worktree. |
+| Package a product | Select **Pack** and click the cube. Barbarian rebuilds the product, runs any enabled tests, then calls `bari pack`. If a step fails or is stopped, subsequent steps do not run. The cube's tooltip explains when the product has no packager for its goal. |
+| Play | Launches the existing product EXE under `target`, including one built outside Barbarian. |
+| Open in Visual Studio | Runs `bari vs` for the profile's product and goal in the selected worktree. After successful generation, Barbarian opens the selected solution (automatic, with tests, plain or an explicit path). This also works before the first `.sln` exists. For a product with declared tests, bari may generate only the `-withtests.sln` variant. An explicitly selected plain solution must exist under `target`. |
+| Copy a command | Choose **Settings → General → Command format** once. All command previews and copy buttons use that shell. **Command Prompt (CMD)** is the default and **PowerShell** is also available. The editor and row follow the selected run mode. A log keeps its original run's command. Paste in the selected worktree. |
+| Edit or delete a profile | Open **…** at the end of its row. **Generate VS solution** and **Clean** are one-off actions. **Edit profile** opens the editor. **Delete profile** asks you to confirm the profile name. |
+| Inspect or stop a build | Each run opens a separate log. Filter errors and warnings, search, copy output or select **Stop build**. Previous logs stay available until closed. |
+| Inspect Suite versions | Copy the version read from `suite.yaml` or open **Pinned versions** for 3DCore, MathLib and GDnTlib. Edited pins are checked against the configured binary repository before saving. |
+| Clear generated files | The broom beside **Worktree** clears the selected checkout's cache or target in the background after you confirm the folder. |
+
+## Import from CsaBari 2.1
+
+Open **Settings → General → Import CsaBari profiles…**. Barbarian finds the latest CsaBari 2.x `settings.xml` in your Windows user profile, or you can browse to a backup. Review the list, select the profiles you want and click **Import**. Imported profiles use the current Barbarian worktree.
+
+The preview imports product and goal settings from compatible single-product Build, Rebuild, PackRebuild, solution and clean presets. Choose the run mode in the header after importing. It flags CsaBari post-build file copies and folder or solution opening steps that cannot carry over. It lists unsupported workflows, including standalone Test, standalone Pack and automatic build-folder deletion, separately. Repeating an import skips profiles already added. The source XML stays untouched.
+
+![CsaBari import preview with two sample profiles, an omitted output copy and an unsupported packaging preset](docs/images/barbarian-import.png)
+
+## Appearance and updates
+
+Choose English or Hungarian, System, Light or Dark theme, and one of four font sizes. Barbarian remembers the last checkout and settings. Optional sign-in startup and close-to-tray keep build status visible in the Windows notification area.
+
+Installed copies receive Velopack updates from GitHub Releases. Open **Settings → Check for updates** to check manually. A pending update can restart the app once the build or cleanup finishes. **GitHub** and **About** sit beside the update controls. About shows the running version and includes the full MIT license offline.
+
+<details>
+<summary>More screenshots from Barbarian 1.0</summary>
+
+**Light theme, Hungarian**
+
+![Main window in the light theme with Hungarian controls](docs/images/barbarian-main.png)
+
+**Detached log**
+
+![A build and test run with its CMD command, output filters and search](docs/images/barbarian-log.png)
+
+**Settings and About**
+
+![Settings with update, repository and About links](docs/images/barbarian-settings.png)
+
+![About Barbarian with the running version and expandable MIT license](docs/images/barbarian-about.png)
+
+</details>
+
+## Build from source
+
+Use the .NET 10 SDK on Windows x64. Run these commands from the repository root to build, test and launch the Avalonia app.
+
+```powershell
+dotnet build Barbarian.slnx -c Release
+dotnet test Barbarian.slnx -c Release --no-build
+dotnet run --project src/Barbarian.Desktop
+```
+
+Use PowerShell 7 to build the self-contained Windows installer and update feed.
+
+```powershell
+./scripts/Pack.ps1 -Version 1.0.0
+```
+
+The installer, portable ZIP and Velopack packages are written to `artifacts/releases`.
+
+[Documentation](docs/README.md) · [Specification](docs/Specification.md) · [Architecture](docs/Architecture.md) · [Windows verification](docs/Verification.md) · [MIT license](LICENSE) · [Third-party notices](docs/ThirdParty.md)
