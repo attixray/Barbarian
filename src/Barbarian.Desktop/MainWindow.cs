@@ -27,9 +27,12 @@ public sealed partial class MainWindow : Window
     private readonly Button versionCopy;
     private readonly Button pins;
     private readonly Button revealWorktree;
+    private readonly Button copyWorktreePath;
     private readonly Button gitUi;
     private readonly Button cleanup;
     private readonly Button runCurrent;
+    private readonly Button playCurrent;
+    private readonly CheckBox autoLaunchCurrent;
     private readonly Button toggleLog;
     private readonly Button expandLog;
     private readonly TextBlock lastStatus;
@@ -65,6 +68,7 @@ public sealed partial class MainWindow : Window
         pins = ui.Button(Localize("Pinned versions…", "Rögzített verziók…"));
         pins.Click += async (_, _) => await OpenPinsAsync();
         revealWorktree = ui.IconButton("Folder", Localize("Reveal in File Explorer", "Megnyitás a Fájlkezelőben"));
+        copyWorktreePath = ui.CopyButton(this, Localize("Copy worktree path", "Munkafa útvonalának másolása"), () => worktree?.Path);
         revealWorktree.Click += async (_, _) => await RevealWorktreeAsync();
         gitUi = ui.IconButton("Git", Localize("Open in Git UI", "Megnyitás a Git-kliensben"));
         gitUi.Click += async (_, _) => await OpenGitAsync();
@@ -72,6 +76,10 @@ public sealed partial class MainWindow : Window
         runCurrent = ui.Button(Localize("Run current settings", "Jelenlegi beállítások futtatása"));
         runCurrent.HorizontalAlignment = HorizontalAlignment.Stretch;
         runCurrent.Click += async (_, _) => await RunAsync(Settings.WorkingSettings, CurrentName());
+        playCurrent = ui.IconButton("Play", Localize("Launch product", "Termék indítása"), color: ui.PlayGreen);
+        playCurrent.Click += async (_, _) => await LaunchProductAsync(Settings.WorkingSettings);
+        autoLaunchCurrent = new CheckBox { IsChecked = Settings.LaunchWhenFinished };
+        autoLaunchCurrent.IsCheckedChanged += (_, _) => SetLaunchWhenFinished(autoLaunchCurrent.IsChecked == true);
         toggleLog = ui.Button("", ToggleLog);
         expandLog = ui.IconButton("Expand", Localize("Open build log window", "Buildnapló megnyitása külön ablakban"),
             () => ShowLog(latestRun));
@@ -248,8 +256,8 @@ public sealed partial class MainWindow : Window
 
     private void RefreshLayout()
     {
-        foreach (var control in new Control[] { repos, worktreeChoices, version, versionCopy, pins, revealWorktree, gitUi, cleanup,
-                     profileRows, runCurrent, toggleLog, expandLog, compactLog.Control, lastStatus, cleanupStatus, statusIcon })
+        foreach (var control in new Control[] { repos, worktreeChoices, version, versionCopy, pins, revealWorktree, copyWorktreePath, gitUi, cleanup,
+                     profileRows, runCurrent, autoLaunchCurrent, playCurrent, toggleLog, expandLog, compactLog.Control, lastStatus, cleanupStatus, statusIcon })
             Detach(control);
 
         var fields = ui.Form();
@@ -263,6 +271,7 @@ public sealed partial class MainWindow : Window
         worktreeRow.Children.Add(worktreeChoices);
         var worktreeActions = DesktopUi.Horizontal(6);
         worktreeActions.Children.Add(revealWorktree);
+        worktreeActions.Children.Add(copyWorktreePath);
         worktreeActions.Children.Add(gitUi);
         worktreeActions.Children.Add(cleanup);
         DesktopUi.Add(worktreeRow, worktreeActions, 0, 1);
@@ -319,14 +328,21 @@ public sealed partial class MainWindow : Window
         DesktopUi.Add(profileSection, profileScroll, 1);
         var profileFrame = SectionFrame(profileSection);
 
-        var current = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 6 };
+        var current = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto,Auto"), ColumnSpacing = 6 };
         current.Children.Add(runCurrent);
+        var autoLabel = Localize("Launch when finished", "Indítás a build végén");
+        autoLaunchCurrent.Content = autoLabel;
+        DesktopUi.Describe(autoLaunchCurrent, autoLabel, Localize(
+            "Launch the product after a successful build. Applies to the running build and future builds.",
+            "A termék indítása sikeres build után. A futó és a következő buildekre is érvényes."));
+        DesktopUi.Add(current, autoLaunchCurrent, 0, 1);
+        DesktopUi.Add(current, playCurrent, 0, 2);
         var currentEdit = ui.IconButton("Edit", Localize("Edit current settings", "Aktuális beállítások szerkesztése"));
         currentEdit.Click += async (_, _) => await EditProfileAsync(null);
-        DesktopUi.Add(current, currentEdit, 0, 1);
+        DesktopUi.Add(current, currentEdit, 0, 3);
         var tools = ui.IconButton("More", Localize("Current settings actions", "Aktuális beállítások műveletei"));
         tools.Flyout = UtilityMenu(() => Settings.WorkingSettings, CurrentName);
-        DesktopUi.Add(current, tools, 0, 2);
+        DesktopUi.Add(current, tools, 0, 4);
         var logHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Background = ui.Surface };
         toggleLog.HorizontalAlignment = HorizontalAlignment.Stretch;
         logHeader.Children.Add(toggleLog);

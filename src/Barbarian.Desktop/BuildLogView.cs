@@ -439,7 +439,7 @@ internal sealed class RunLogWindow : Window
                 "Launch the product after all steps succeed. Remember this choice for future builds.",
                 "Minden lépés sikere után elindítja a terméket. A választást a következő buildekhez is megjegyzi."));
             launchWhenFinished.IsCheckedChanged += (_, _) =>
-                main.SetLaunchWhenFinished(run, launchWhenFinished.IsChecked == true);
+                main.SetLaunchWhenFinished(launchWhenFinished.IsChecked == true, run);
             var productActions = DesktopUi.Horizontal(8);
             productActions.Children.Add(launch);
             productActions.Children.Add(launchWhenFinished);
@@ -460,6 +460,7 @@ internal sealed class RunLogWindow : Window
         var running = run.Outcome == BuildOutcome.Running;
         var target = run.Context.ResolveProduct();
         launch.IsEnabled = !running && target.IsAvailable && !main.IsCleaning(run);
+        launchWhenFinished.IsChecked = run.LaunchWhenFinished;
         launchWhenFinished.IsEnabled = running && target.Issue is LaunchIssue.None or LaunchIssue.FileMissing;
         var label = ui.T("Launch product", "Termék indítása");
         DesktopUi.Describe(launch, label, string.Join("\n", new[] { label, target.Path,

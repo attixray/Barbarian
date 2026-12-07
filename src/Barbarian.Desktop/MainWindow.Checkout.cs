@@ -223,6 +223,9 @@ public sealed partial class MainWindow
         DesktopUi.Describe(revealWorktree, revealLabel, Details(revealLabel, active,
             worktreeReady ? null : DesktopLabels.BuildIssueText(ui, BuildIssue.MissingWorktree)));
         revealWorktree.IsEnabled = worktreeReady;
+        var copyLabel = Localize("Copy worktree path", "Munkafa útvonalának másolása");
+        DesktopUi.Describe(copyWorktreePath, copyLabel, Details(copyLabel, active));
+        copyWorktreePath.IsEnabled = !string.IsNullOrWhiteSpace(active);
         var gitTarget = ExternalTools.ResolveGitClient(Settings.GitClient, active);
         var gitName = Settings.GitClient.Kind == GitClientKind.SourceGit ? "SourceGit" :
             Settings.GitClient.Executable is { Length: > 0 } custom ? Path.GetFileNameWithoutExtension(custom) :

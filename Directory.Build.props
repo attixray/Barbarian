@@ -2,7 +2,7 @@
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <VersionPrefix>1.0.3</VersionPrefix>
+    <VersionPrefix>1.0.4</VersionPrefix>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Product>Barbarian</Product>
     <RepositoryUrl>https://github.com/attixray/Barbarian</RepositoryUrl>

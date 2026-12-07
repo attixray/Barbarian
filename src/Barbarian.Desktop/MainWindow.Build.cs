@@ -52,13 +52,6 @@ public sealed partial class MainWindow
                 BorderThickness = new Thickness(0),
                 Padding = new Thickness(3, 5)
             };
-            name.Click += (_, _) =>
-            {
-                Settings.WorkingSettings = profile.Settings;
-                SaveSession();
-                RefreshActions();
-            };
-
             var actions = DesktopUi.Horizontal(5);
             foreach (var button in new Control[] { build, play, solution, copy, more })
                 actions.Children.Add(button);
@@ -76,6 +69,14 @@ public sealed partial class MainWindow
             DesktopUi.Add(line, actions, 0, 2);
 
             var row = new Border { Child = line, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 0, 3) };
+            row.AddHandler(Button.ClickEvent, (_, _) =>
+            {
+                if (Settings.WorkingSettings == profile.Settings)
+                    return;
+                Settings.WorkingSettings = profile.Settings;
+                SaveSession();
+                RefreshActions();
+            }, handledEventsToo: true);
             profileRows.Children.Add(row);
             rows.Add(new ProfileRow(profile, row, check, name, values, build, play, solution, copy, more));
         }
@@ -93,6 +94,11 @@ public sealed partial class MainWindow
         var maintenanceIssue = busyHere ? MaintenanceIssue(active) : null;
 
         var current = Effective(Settings.WorkingSettings, Settings.RunMode);
+        var launchTarget = ResolveProduct(current);
+        var playLabel = Localize("Launch product", "Termék indítása");
+        DesktopUi.Describe(playCurrent, playLabel, Details(playLabel, launchTarget.Path,
+            DesktopLabels.LaunchIssueText(ui, launchTarget.Issue), maintenanceIssue));
+        playCurrent.IsEnabled = worktreeReady && launchTarget.IsAvailable && !busyHere;
         var workingIssue = RunIssue(current);
         var runLabel = Localize("Run current settings", "Jelenlegi beállítások futtatása");
         var runDescription = ui.FullText(DetailsInline(runLabel, DesktopLabels.Operation(ui, current.Operation), current.Product, current.Goal));
@@ -404,12 +410,20 @@ public sealed partial class MainWindow
         RefreshActions();
     });
 
-    internal void SetLaunchWhenFinished(BuildRun run, bool value)
+    internal void SetLaunchWhenFinished(bool value, BuildRun? source = null)
     {
-        if (!run.Context.BuildsProduct || run.Outcome != BuildOutcome.Running)
+        var active = runner.ActiveRun;
+        if (value == Settings.LaunchWhenFinished || (source is not null && source != active))
             return;
-        run.LaunchWhenFinished = value;
+
         Settings.LaunchWhenFinished = value;
+        if (active is { Outcome: BuildOutcome.Running } && active.Context.BuildsProduct)
+        {
+            active.LaunchWhenFinished = value;
+            if (runWindows.TryGetValue(active.Id, out var log))
+                log.RefreshLaunchControls();
+        }
+        autoLaunchCurrent.IsChecked = value;
         SaveSession();
     }
 
