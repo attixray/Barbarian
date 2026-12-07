@@ -32,7 +32,7 @@ public sealed partial class MainWindow
         {
             var build = ui.IconButton("Build", DesktopLabels.Operation(ui, Settings.RunMode));
             build.Click += async (_, _) => await RunAsync(profile.Settings, profile.Name);
-            var play = ui.IconButton("Play", Localize("Launch product", "Termék indítása"), color: ui.Accent);
+            var play = ui.IconButton("Play", Localize("Launch product", "Termék indítása"), color: ui.PlayGreen);
             play.Click += async (_, _) => await LaunchProductAsync(profile.Settings);
             var solution = ui.IconButton("VS", Localize("Open in Visual Studio", "Megnyitás a Visual Studióban"), color: ui.VisualStudio);
             solution.Click += async (_, _) => await GenerateAndOpenSolutionAsync(profile);
@@ -83,6 +83,9 @@ public sealed partial class MainWindow
 
     private void RefreshActions()
     {
+        foreach (var window in runWindows.Values)
+            window.RefreshLaunchControls();
+
         var active = worktree?.Path ?? "";
         var worktreeReady = worktree is { IsAvailable: true } && Directory.Exists(active);
         var busyHere = maintenance.ContainsKey(active);
@@ -94,7 +97,7 @@ public sealed partial class MainWindow
         var runLabel = Localize("Run current settings", "Jelenlegi beállítások futtatása");
         var runDescription = ui.FullText(DetailsInline(runLabel, DesktopLabels.Operation(ui, current.Operation), current.Product, current.Goal));
         var runContent = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 9 };
-        runContent.Children.Add(DesktopUi.Icon("Play", ui.Foreground, 14));
+        runContent.Children.Add(ui.BuildIcon(14));
         DesktopUi.Add(runContent, runDescription, 0, 1);
         runCurrent.Content = runContent;
         runCurrent.IsEnabled = workingIssue.Length == 0;
@@ -198,7 +201,8 @@ public sealed partial class MainWindow
         {
             var plan = BariInvocation.CreatePlan(Settings.BariPath, current.Path, effective);
             return runner.Start(plan, profileName, effective,
-                current.Branch ?? (current.Commit.Length == 0 ? null : current.Commit));
+                current.Branch ?? (current.Commit.Length == 0 ? null : current.Commit),
+                catalog?.Products.FirstOrDefault(product => product.Name == effective.Product));
         }
         catch (Exception ex)
         {
@@ -390,6 +394,7 @@ public sealed partial class MainWindow
 
     private void RunStarted(BuildRun run) => Dispatcher.UIThread.Post(() =>
     {
+        run.LaunchWhenFinished = run.Context.BuildsProduct && Settings.LaunchWhenFinished;
         latestRun = run;
         compactLog.UseRun(run);
         expandLog.IsEnabled = true;
@@ -399,10 +404,31 @@ public sealed partial class MainWindow
         RefreshActions();
     });
 
-    private void RunFinished(BuildRun run) => Dispatcher.UIThread.Post(() =>
+    internal void SetLaunchWhenFinished(BuildRun run, bool value)
+    {
+        if (!run.Context.BuildsProduct || run.Outcome != BuildOutcome.Running)
+            return;
+        run.LaunchWhenFinished = value;
+        Settings.LaunchWhenFinished = value;
+        SaveSession();
+    }
+
+    internal bool IsCleaning(BuildRun run) => maintenance.ContainsKey(run.Context.Plan.WorkingDirectory);
+
+    internal async Task LaunchRunProductAsync(BuildRun run)
+    {
+        if (shutdown || !run.Context.BuildsProduct || run.Outcome == BuildOutcome.Running || IsCleaning(run))
+            return;
+        var target = run.Context.ResolveProduct();
+        await LaunchAsync(target.Launch, Localize("Cannot launch product", "A termék nem indítható"), target.Path);
+    }
+
+    private void RunFinished(BuildRun run) => Dispatcher.UIThread.Post(async () =>
     {
         RefreshActions();
         RefreshStatus();
+        if (run.LaunchWhenFinished && run.Outcome == BuildOutcome.Succeeded && run.Context.ResolveProduct().IsAvailable)
+            await LaunchRunProductAsync(run);
     });
 
     private void ShowLog(BuildRun? run, bool firstError = false)

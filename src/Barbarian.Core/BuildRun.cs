@@ -6,6 +6,12 @@ public enum BuildOutcome { Running, Succeeded, Failed, Canceled }
 
 public sealed record BuildContext(BariBuildPlan Plan, string ProfileName, BuildSettings Settings, string? Branch, DateTimeOffset StartedAt)
 {
+    public SuiteProduct? Product { get; init; }
+
+    public bool BuildsProduct => Settings.Operation is BariOperation.Build or BariOperation.Rebuild or BariOperation.Pack;
+
+    public LaunchTarget ResolveProduct() => ExternalTools.ResolveProduct(Plan.WorkingDirectory, Settings, Product);
+
     public BariInvocation Invocation => Plan.Invocations[0];
 }
 
@@ -22,6 +28,8 @@ public sealed class BuildRun
     public Guid Id { get; } = Guid.NewGuid();
 
     public BuildContext Context { get; }
+
+    public bool LaunchWhenFinished { get; set; }
 
     public BuildLog Log { get; } = new();
 

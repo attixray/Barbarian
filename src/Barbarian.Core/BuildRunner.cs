@@ -32,7 +32,7 @@ public sealed class BuildRunner
     public BuildRun Start(BariInvocation invocation, string profileName, BuildSettings settings, string? branch = null)
         => Start(new BariBuildPlan([invocation]), profileName, settings, branch);
 
-    public BuildRun Start(BariBuildPlan plan, string profileName, BuildSettings settings, string? branch = null)
+    public BuildRun Start(BariBuildPlan plan, string profileName, BuildSettings settings, string? branch = null, SuiteProduct? product = null)
     {
         var workingDirectory = NormalizePath(plan.WorkingDirectory);
         var snapshot = new BariBuildPlan(plan.Invocations.Select(step =>
@@ -50,7 +50,7 @@ public sealed class BuildRunner
                 throw new InvalidOperationException("Maintenance is running in this worktree.");
             }
 
-            run = new BuildRun(new BuildContext(snapshot, profileName, settings, branch, DateTimeOffset.Now));
+            run = new BuildRun(new BuildContext(snapshot, profileName, settings, branch, DateTimeOffset.Now) { Product = product });
             Volatile.Write(ref latestRun, run);
             Volatile.Write(ref activeRun, run);
         }

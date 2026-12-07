@@ -62,6 +62,27 @@ public sealed class BuildRunnerTests
     }
 
     [Fact]
+    public async Task CompletedRunResolvesNewProductInItsOwnCheckout()
+    {
+        using var checkout = new WorkflowTestDirectory();
+        var product = new SuiteProduct("sp", ["SmartProfile"]);
+        var settings = new BuildSettings { Product = product.Name };
+        var invocation = PowerShell(checkout.Path,
+            "New-Item -ItemType Directory 'target/sp'; New-Item -ItemType File 'target/sp/SmartProfile.exe'");
+        var runner = new BuildRunner();
+        Assert.Equal(LaunchIssue.FileMissing, ExternalTools.ResolveProduct(checkout.Path, settings, product).Issue);
+        var run = runner.Start(new BariBuildPlan([invocation]), "Profile", settings, product: product);
+        Assert.Equal(BuildOutcome.Succeeded, (await run.Completion.WaitAsync(timeout)).Outcome);
+
+        Assert.True(run.Context.BuildsProduct);
+        var target = run.Context.ResolveProduct();
+        Assert.True(target.IsAvailable);
+        Assert.Equal(Path.Combine(checkout.Path, "target", "sp", "SmartProfile.exe"), target.Path);
+        File.Delete(target.Path!);
+        Assert.Equal(LaunchIssue.FileMissing, run.Context.ResolveProduct().Issue);
+    }
+
+    [Fact]
     public async Task StopTerminatesChildWorkAndBlocksConflictingOperationsDuringTheRun()
     {
         using var checkout = new WorkflowTestDirectory();

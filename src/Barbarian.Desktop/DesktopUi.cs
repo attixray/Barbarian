@@ -32,6 +32,8 @@ internal sealed partial class DesktopUi(UserSettings settings)
     internal SolidColorBrush Warning { get; } = new();
     internal SolidColorBrush Error { get; } = new();
     internal SolidColorBrush Detail { get; } = new();
+    internal SolidColorBrush BuildArrow { get; } = new();
+    internal SolidColorBrush PlayGreen { get; } = new();
     internal SolidColorBrush VisualStudio { get; } = new();
 
     internal string T(string en, string hu) => DesktopText.Localize(Settings, en, hu);
@@ -69,6 +71,8 @@ internal sealed partial class DesktopUi(UserSettings settings)
         Paint(Warning, dark, "#EAC36B", "#795300");
         Paint(Error, dark, "#FF8982", "#AF2935");
         Paint(Detail, dark, "#BDB7B1", "#59544F");
+        Paint(BuildArrow, dark, "#89D7FA", "#00699A");
+        Paint(PlayGreen, dark, "#94EC8D", "#148032");
         Paint(VisualStudio, dark, "#C69CF1", "#65379E");
         PaletteChanged?.Invoke();
 
@@ -230,7 +234,7 @@ internal sealed partial class DesktopUi(UserSettings settings)
     {
         var button = new Button
         {
-            Content = Icon(glyph, color ?? Foreground),
+            Content = glyph == "Build" ? BuildIcon() : Icon(glyph, color ?? Foreground),
             Width = 36,
             Height = 31,
             Padding = new Thickness(5),

@@ -10,7 +10,7 @@ Barbarian is a Windows desktop app for building Suite products with [bari](https
 
 1. Select **Browse** and choose the checkout containing `suite.yaml`. Pick the branch in **Worktree**. The folder button opens it in Explorer, and the branch button opens it in your Git client.
 2. Open **Settings → External tools** and locate your existing `bari.exe` if needed. SourceGit is the default Git client. A custom client can receive the selected directory through `{worktree}`.
-3. Select **New profile** and choose a product and build goal from the alphabetically sorted lists. An empty name field suggests a title when you create a profile or clear an existing name while editing. Press **Tab** to accept it or enter your own name. Select **Save**. Choose **Build**, **Rebuild** or **Pack** in the **Saved profiles** header, then click the cube beside the profile. The selector only changes the mode and remembers it across restarts.
+3. Select **New profile** and choose a product and build goal from the alphabetically sorted lists. An empty name field suggests a title when you create a profile or clear an existing name while editing. Press **Tab** to accept it or enter your own name. Select **Save**. Choose **Build**, **Rebuild** or **Pack** in the **Saved profiles** header, then click the build icon beside the profile. The selector only changes the mode and remembers it across restarts.
 4. To run tests after a successful build, select **Run tests after build**. **Solution to open** independently controls whether the Visual Studio button opens a solution with or without test projects.
 
 ![New profile with a suggested name, separate test options and a CMD preview](docs/images/barbarian-profile.png)
@@ -20,7 +20,7 @@ Barbarian is a Windows desktop app for building Suite products with [bari](https
 | Action | What it does |
 | --- | --- |
 | Select a profile name | Loads its settings. The product and goal align to the right beside the action buttons. On narrow rows they move below the name. Hover over the name for the full command. A tick and orange edge mark every profile that matches the current settings. Profiles follow the selected worktree. |
-| Package a product | Select **Pack** and click the cube. Barbarian rebuilds the product, runs any enabled tests, then calls `bari pack`. If a step fails or is stopped, subsequent steps do not run. The cube's tooltip explains when the product has no packager for its goal. |
+| Package a product | Select **Pack** and click the build icon. Barbarian rebuilds the product, runs any enabled tests, then calls `bari pack`. If a step fails or is stopped, subsequent steps do not run. The build icon's tooltip explains when the product has no packager for its goal. |
 | Play | Launches the existing product EXE under `target`, including one built outside Barbarian. |
 | Open in Visual Studio | Runs `bari vs` for the profile's product and goal in the selected worktree. After successful generation, Barbarian opens the selected solution (automatic, with tests, plain or an explicit path). This also works before the first `.sln` exists. For a product with declared tests, bari may generate only the `-withtests.sln` variant. An explicitly selected plain solution must exist under `target`. |
 | Copy a command | Choose **Settings → General → Command format** once. All command previews and copy buttons use that shell. **Command Prompt (CMD)** is the default and **PowerShell** is also available. The editor and row follow the selected run mode. A log keeps its original run's command. Paste in the selected worktree. |
@@ -75,7 +75,7 @@ dotnet run --project src/Barbarian.Desktop
 Use PowerShell 7 to build the self-contained Windows installer and update feed.
 
 ```powershell
-./scripts/Pack.ps1 -Version 1.0.2
+./scripts/Pack.ps1 -Version 1.0.3
 ```
 
 The installer, portable ZIP and Velopack packages are written to `artifacts/releases`.

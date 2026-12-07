@@ -356,12 +356,17 @@ internal sealed class RunLogWindow : Window
 {
     private readonly DesktopUi ui;
     private readonly BuildRun run;
+    private readonly MainWindow main;
+    private Button launch = null!;
+    private CheckBox launchWhenFinished = null!;
     private readonly BuildLogView view;
 
     internal RunLogWindow(MainWindow owner, DesktopUi ui, BuildRun run)
     {
         this.ui = ui;
         this.run = run;
+        main = owner;
+        Activated += (_, _) => RefreshLaunchControls();
         Width = 1010;
         Height = 670;
         MinWidth = 570;
@@ -406,12 +411,13 @@ internal sealed class RunLogWindow : Window
         tools.Children.Add(ui.CopyCommandButton(this, () => context.Plan));
         var folder = Path.Combine(context.Plan.WorkingDirectory, "target", context.Settings.Product);
         var openFolder = ui.Button(ui.T("Open output folder", "Kimeneti mappa megnyitása"));
-        DesktopUi.Describe(openFolder, openFolder.Content!.ToString()!, folder);
+        DesktopUi.Describe(openFolder, openFolder.Content!.ToString()!, folder + Environment.NewLine +
+            ui.T("Select the product executable if it exists.", "Ha létezik a termék EXE-je, az Intéző kijelöli."));
         openFolder.Click += async (_, _) =>
         {
             try
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true });
+                ExternalTools.OpenOutputFolder(context.ResolveProduct(), folder);
             }
             catch (Exception ex)
             {
@@ -422,11 +428,43 @@ internal sealed class RunLogWindow : Window
         var actions = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8, Children = { command } };
         DesktopUi.Add(actions, tools, 0, 1);
         heading.Children.Add(actions);
+        if (context.BuildsProduct)
+        {
+            var launchLabel = ui.T("Launch product", "Termék indítása");
+            launch = ui.IconButton("Play", launchLabel, color: ui.PlayGreen);
+            launch.Click += async (_, _) => await main.LaunchRunProductAsync(run);
+            var autoLabel = ui.T("Launch when finished", "Indítás a build végén");
+            launchWhenFinished = new CheckBox { Content = autoLabel, IsChecked = run.LaunchWhenFinished };
+            DesktopUi.Describe(launchWhenFinished, autoLabel, ui.T(
+                "Launch the product after all steps succeed. Remember this choice for future builds.",
+                "Minden lépés sikere után elindítja a terméket. A választást a következő buildekhez is megjegyzi."));
+            launchWhenFinished.IsCheckedChanged += (_, _) =>
+                main.SetLaunchWhenFinished(run, launchWhenFinished.IsChecked == true);
+            var productActions = DesktopUi.Horizontal(8);
+            productActions.Children.Add(launch);
+            productActions.Children.Add(launchWhenFinished);
+            heading.Children.Add(productActions);
+            RefreshLaunchControls();
+        }
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Children = { heading } };
         if (view.Control.Parent is Panel old)
             old.Children.Remove(view.Control);
         DesktopUi.Add(grid, view.Control, 1);
         Content = ui.Shell(this, title, grid, resizable: true);
+    }
+
+    internal void RefreshLaunchControls()
+    {
+        if (!run.Context.BuildsProduct)
+            return;
+        var running = run.Outcome == BuildOutcome.Running;
+        var target = run.Context.ResolveProduct();
+        launch.IsEnabled = !running && target.IsAvailable && !main.IsCleaning(run);
+        launchWhenFinished.IsEnabled = running && target.Issue is LaunchIssue.None or LaunchIssue.FileMissing;
+        var label = ui.T("Launch product", "Termék indítása");
+        DesktopUi.Describe(launch, label, string.Join("\n", new[] { label, target.Path,
+            running ? ui.T("Available after the build finishes.", "A build befejezése után érhető el.")
+                : DesktopLabels.LaunchIssueText(ui, target.Issue) }.Where(s => !string.IsNullOrEmpty(s))));
     }
 
     internal void ShowFirstError() => view.FocusFirstError();

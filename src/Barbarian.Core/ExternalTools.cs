@@ -197,7 +197,17 @@ public static class ExternalTools
         throw new InvalidOperationException($"Visual Studio could not open {solution.Path}.", launchFailure);
     }
 
-    public static void OpenOutputFolder(LaunchTarget product) => OpenDirectory(product.WorkingDirectory);
+    public static void OpenOutputFolder(LaunchTarget product, string? outputDirectory = null)
+    {
+        if (product.IsAvailable && File.Exists(product.Path))
+        {
+            var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+            StartExecutable(explorer, product.WorkingDirectory, ["/select,", product.Path]);
+            return;
+        }
+
+        OpenDirectory(outputDirectory ?? product.WorkingDirectory);
+    }
 
     public static void OpenWorktreeFolder(string worktree) => OpenDirectory(worktree);
 

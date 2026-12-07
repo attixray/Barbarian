@@ -72,6 +72,7 @@ public sealed class WorkflowCoreTests
         Assert.Equal(AppLanguage.English, settings.Language);
         Assert.Equal(AppTheme.System, settings.Theme);
         Assert.Equal(14, settings.FontSize);
+        Assert.False(settings.LaunchWhenFinished);
         Assert.Equal(CommandShell.Cmd, settings.CommandShell);
         Assert.Equal(BariOperation.Build, settings.RunMode);
 
@@ -82,6 +83,7 @@ public sealed class WorkflowCoreTests
         settings.CommandShell = CommandShell.PowerShell;
         settings.RunMode = BariOperation.Pack;
         settings.LogExpanded = false;
+        settings.LaunchWhenFinished = true;
         settings.StartAtSignIn = true;
         settings.CloseToTray = true;
         settings.GitClient = new GitClientSettings { Kind = GitClientKind.Custom, Executable = "example", Arguments = ["-C", "{worktree}"] };
@@ -99,15 +101,18 @@ public sealed class WorkflowCoreTests
         Assert.Equal(CommandShell.PowerShell, restored.CommandShell);
         Assert.Equal(BariOperation.Pack, restored.RunMode);
         Assert.False(restored.LogExpanded);
+        Assert.True(restored.LaunchWhenFinished);
         Assert.True(restored.StartAtSignIn);
         Assert.True(restored.CloseToTray);
         Assert.Equal(new[] { secondRepo, firstRepo }, restored.Repositories.Select(item => item.Root));
         Assert.Equal(linkedCheckout, restored.Repositories[1].LastWorktree);
         Assert.Equal(new[] { "-C", "{worktree}" }, restored.GitClient.Arguments);
 
+        restored.LaunchWhenFinished = false;
         restored.FontSize = 18;
         restored.RunMode = BariOperation.Rebuild;
         store.Save(restored);
+        Assert.False(new SettingsStore(data.Path).Load().LaunchWhenFinished);
         File.WriteAllText(Path.Combine(data.Path, "settings.json"), "{");
         var recovered = store.Load();
         Assert.Equal(14, recovered.FontSize);

@@ -40,6 +40,8 @@ public sealed class UserSettings
 
     public bool LogExpanded { get; set; } = true;
 
+    public bool LaunchWhenFinished { get; set; }
+
     public bool StartAtSignIn { get; set; }
 
     public bool CloseToTray { get; set; }
