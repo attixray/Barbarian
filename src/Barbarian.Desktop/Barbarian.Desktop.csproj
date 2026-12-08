@@ -19,6 +19,8 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
     <EmbeddedResource Include="..\..\LICENSE" LogicalName="Barbarian.License" />
     <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\docs\ThirdParty.md" Link="ThirdParty.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\docs\licenses\*" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="Assets\Barbarian.ico" LogicalName="Barbarian.Icon" />
   </ItemGroup>
 </Project>

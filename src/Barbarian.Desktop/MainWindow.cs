@@ -76,7 +76,7 @@ public sealed partial class MainWindow : Window
         runCurrent = ui.Button(Localize("Run current settings", "Jelenlegi beállítások futtatása"));
         runCurrent.HorizontalAlignment = HorizontalAlignment.Stretch;
         runCurrent.Click += async (_, _) => await RunAsync(Settings.WorkingSettings, CurrentName());
-        playCurrent = ui.IconButton("Play", Localize("Launch product", "Termék indítása"), color: ui.PlayGreen);
+        playCurrent = ui.PlayButton(() => ResolveProduct(Settings.WorkingSettings));
         playCurrent.Click += async (_, _) => await LaunchProductAsync(Settings.WorkingSettings);
         autoLaunchCurrent = new CheckBox { IsChecked = Settings.LaunchWhenFinished };
         autoLaunchCurrent.IsCheckedChanged += (_, _) => SetLaunchWhenFinished(autoLaunchCurrent.IsChecked == true);
@@ -341,7 +341,7 @@ public sealed partial class MainWindow : Window
         currentEdit.Click += async (_, _) => await EditProfileAsync(null);
         DesktopUi.Add(current, currentEdit, 0, 3);
         var tools = ui.IconButton("More", Localize("Current settings actions", "Aktuális beállítások műveletei"));
-        tools.Flyout = UtilityMenu(() => Settings.WorkingSettings, CurrentName);
+        tools.Flyout = UtilityMenu(() => Settings.WorkingSettings, CurrentName, BariOperation.GenerateSolution, BariOperation.Clean);
         DesktopUi.Add(current, tools, 0, 4);
         var logHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Background = ui.Surface };
         toggleLog.HorizontalAlignment = HorizontalAlignment.Stretch;
@@ -372,8 +372,10 @@ public sealed partial class MainWindow : Window
         DesktopUi.Add(layout, logPanel, 3);
         DesktopUi.Add(layout, footer, 4);
         var settingsButton = ui.IconButton("Settings", Localize("Settings", "Beállítások"));
+        settingsButton.Background = Brushes.Transparent;
+        settingsButton.BorderThickness = new Thickness(0);
         settingsButton.Click += async (_, _) => await OpenSettingsAsync(false);
-        Content = ui.Shell(this, "Barbarian", layout, settingsButton, resizable: true);
+        Content = ui.Shell(this, "Barbarian", layout, settingsButton, resizable: true, version: integration.Version);
         RefreshSelectors();
         RefreshProfileRows();
         RefreshLogExpansion();

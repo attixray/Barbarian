@@ -430,8 +430,9 @@ internal sealed class RunLogWindow : Window
         heading.Children.Add(actions);
         if (context.BuildsProduct)
         {
-            var launchLabel = ui.T("Launch product", "Termék indítása");
-            launch = ui.IconButton("Play", launchLabel, color: ui.PlayGreen);
+
+
+            launch = ui.PlayButton(context.ResolveProduct);
             launch.Click += async (_, _) => await main.LaunchRunProductAsync(run);
             var autoLabel = ui.T("Launch when finished", "Indítás a build végén");
             launchWhenFinished = new CheckBox { Content = autoLabel, IsChecked = run.LaunchWhenFinished };

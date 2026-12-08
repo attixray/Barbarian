@@ -5,7 +5,7 @@ using Avalonia.Media;
 
 namespace Barbarian.Desktop;
 
-internal static class AboutDialog
+internal static class AboutPage
 {
     internal static HyperlinkButton RepositoryLink(DesktopUi ui)
     {
@@ -18,12 +18,9 @@ internal static class AboutDialog
         return link;
     }
 
-    internal static Task ShowAsync(Window owner, DesktopUi ui, string version)
+    internal static Control Create(Window owner, DesktopUi ui, string version)
     {
-        var title = ui.T("About Barbarian", "A Barbarian névjegye");
-        var dialog = ui.Dialog(owner, title, 470);
         var body = DesktopUi.Vertical(12);
-        body.Margin = new Thickness(18);
         var heading = DesktopUi.Horizontal(15);
         heading.Children.Add(DesktopUi.Icon("Brand", ui.Accent, 40));
         var product = DesktopUi.Vertical(2);
@@ -36,7 +33,9 @@ internal static class AboutDialog
         description.TextWrapping = TextWrapping.Wrap;
         body.Children.Add(description);
 
-        using var stream = typeof(AboutDialog).Assembly.GetManifestResourceStream("Barbarian.License")!;
+        body.Children.Add(RepositoryLink(ui));
+
+        using var stream = typeof(AboutPage).Assembly.GetManifestResourceStream("Barbarian.License")!;
         using var reader = new StreamReader(stream);
         var license = new SelectableTextBlock { Text = reader.ReadToEnd(), TextWrapping = TextWrapping.Wrap };
         var licenseTitle = ui.T("MIT License", "MIT-licenc");
@@ -47,15 +46,15 @@ internal static class AboutDialog
         };
         DesktopUi.Describe(terms, licenseTitle, ui.T("Read the license included with this copy.", "A mellékelt licencszöveg megjelenítése."));
         body.Children.Add(terms);
-        var close = ui.Button(ui.T("Close", "Bezárás"), dialog.Close);
-        close.IsCancel = true;
-        close.IsDefault = true;
-        var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
-        layout.Children.Add(new ScrollViewer { Content = body });
-        var footer = ui.Footer(close);
-        footer.Margin = new Thickness(12, 4, 12, 10);
-        DesktopUi.Add(layout, footer, 1);
-        dialog.Content = ui.Shell(dialog, title, layout);
-        return dialog.ShowDialog(owner);
+
+        var thirdPartyTitle = ui.T("Third-party licenses", "Külső összetevők licencei");
+        var browse = ui.Button(ui.T("Browse licenses", "Licencek böngészése"));
+        DesktopUi.Describe(browse, browse.Content!.ToString()!, thirdPartyTitle);
+        browse.Click += async (_, _) => await LicenseBrowser.ShowAsync(owner, ui);
+        var thirdParty = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 10 };
+        thirdParty.Children.Add(ui.Text(thirdPartyTitle));
+        DesktopUi.Add(thirdParty, browse, 0, 1);
+        body.Children.Add(thirdParty);
+        return body;
     }
 }

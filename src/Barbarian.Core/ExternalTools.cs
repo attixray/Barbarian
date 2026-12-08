@@ -109,18 +109,22 @@ public static class ExternalTools
         };
     }
 
+    public static string? ProductOutputDirectory(string? worktree, string? product) =>
+        !string.IsNullOrWhiteSpace(worktree) && IsSingleSegment(product)
+            ? Path.GetFullPath(Path.Combine(worktree, "target", product!.Trim())) : null;
+
     public static LaunchTarget ResolveProduct(string worktree, BuildSettings settings, SuiteProduct? product)
     {
         if (string.IsNullOrWhiteSpace(worktree))
         {
             return new LaunchTarget(null, null, LaunchIssue.MissingWorktree);
         }
-        if (!IsSingleSegment(settings.Product))
+        var output = ProductOutputDirectory(worktree, settings.Product);
+        if (output is null)
         {
             return new LaunchTarget(null, null, LaunchIssue.MissingProduct);
         }
 
-        var output = Path.GetFullPath(Path.Combine(worktree, "target", settings.Product.Trim()));
         var relative = settings.StartupOverride?.Trim();
         if (string.IsNullOrEmpty(relative))
         {

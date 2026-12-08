@@ -71,6 +71,8 @@ public sealed class WorkflowCoreTests
         var settings = store.Load();
         Assert.Equal(AppLanguage.English, settings.Language);
         Assert.Equal(AppTheme.System, settings.Theme);
+        Assert.Equal(AppAccent.Orange, settings.AccentColor);
+        Assert.Equal(AccentIntensity.Medium, settings.ColorIntensity);
         Assert.Equal(14, settings.FontSize);
         Assert.False(settings.LaunchWhenFinished);
         Assert.Equal(CommandShell.Cmd, settings.CommandShell);
@@ -80,6 +82,8 @@ public sealed class WorkflowCoreTests
         settings.Profiles.Add(profile);
         settings.WorkingSettings = profile.Settings with { Logging = BariLogging.Verbose };
         settings.Language = AppLanguage.Hungarian;
+        settings.AccentColor = AppAccent.System;
+        settings.ColorIntensity = AccentIntensity.Low;
         settings.CommandShell = CommandShell.PowerShell;
         settings.RunMode = BariOperation.Pack;
         settings.LogExpanded = false;
@@ -98,6 +102,8 @@ public sealed class WorkflowCoreTests
         Assert.Equal(profile, Assert.Single(restored.Profiles));
         Assert.Equal(BariLogging.Verbose, restored.WorkingSettings.Logging);
         Assert.Equal(AppLanguage.Hungarian, restored.Language);
+        Assert.Equal(AppAccent.System, restored.AccentColor);
+        Assert.Equal(AccentIntensity.Low, restored.ColorIntensity);
         Assert.Equal(CommandShell.PowerShell, restored.CommandShell);
         Assert.Equal(BariOperation.Pack, restored.RunMode);
         Assert.False(restored.LogExpanded);

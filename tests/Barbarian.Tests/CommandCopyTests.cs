@@ -84,6 +84,34 @@ public sealed class CommandCopyTests
         Assert.Throws<InvalidOperationException>(new BariInvocation(executable, "", ["multi\nline"]).ToCmd);
     }
 
+    [Theory]
+    [InlineData(CommandShell.Cmd)]
+    [InlineData(CommandShell.PowerShell)]
+    public async Task TerminalCommandRunsFromWorktreeWhenStartedInProductOutput(CommandShell shell)
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        using var directory = new WorkflowTestDirectory();
+        var worktree = Directory.CreateDirectory(Path.Combine(directory.Path, "work & 100%")).FullName;
+        var output = Directory.CreateDirectory(Path.Combine(worktree, "target", "sp")).FullName;
+        var invocation = new BariInvocation(CmdPath, worktree, ["/D", "/C", "cd"]);
+        var line = new BariBuildPlan([invocation]).TerminalCommand(shell);
+        Assert.NotNull(line);
+        var info = shell == CommandShell.Cmd ? CmdStartInfo(output, line) : new ProcessStartInfo(WindowsPowerShellPath)
+        {
+            WorkingDirectory = output,
+            ArgumentList = { "-NoProfile", "-Command", line }
+        };
+        info.Environment["BARBARIAN_WORKTREE"] = worktree;
+        var result = await RunAsync(info);
+        Assert.Equal(0, result.ExitCode);
+        Assert.Equal(worktree, result.Output.Trim());
+
+        var multiline = new BariInvocation(CmdPath, worktree, ["a\nb"]);
+        Assert.Null(new BariBuildPlan([multiline]).TerminalCommand(shell));
+    }
+
     private static ProcessStartInfo CmdStartInfo(string directory, string command)
     {
         var info = new ProcessStartInfo(CmdPath)

@@ -24,8 +24,6 @@ try {
         '-p:DebugType=None','-p:DebugSymbols=false',('-p:Version=' + $Version),'-o',$publish)
     $licenses = Join-Path $publish 'licenses'
     [void][IO.Directory]::CreateDirectory($licenses)
-    Get-ChildItem -LiteralPath 'docs/licenses' -File | Copy-Item -Destination $licenses
-    Copy-Item -LiteralPath 'docs/ThirdParty.md' -Destination $publish
     $assets = Get-Content -Raw 'src/Barbarian.Desktop/obj/project.assets.json' | ConvertFrom-Json -AsHashtable
     $deps = Get-Content -Raw (Join-Path $publish 'Barbarian.deps.json') | ConvertFrom-Json -AsHashtable
     foreach ($library in $deps.libraries.Keys) {

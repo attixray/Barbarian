@@ -7,14 +7,18 @@ using Barbarian.Core;
 
 namespace Barbarian.Desktop;
 
-internal sealed class SettingsDialog
+internal sealed partial class SettingsDialog
 {
+    private sealed record ToolsDraft(string? BariPath, string? BinaryRepository, GitClientKind Kind,
+        string? Executable, string? Arguments);
+
     private readonly MainWindow owner;
     private readonly DesktopUi ui;
     private readonly IDesktopIntegration integration;
     private readonly Window dialog;
     private readonly Action persist;
-    private bool external;
+    private int selectedPage;
+    private Func<ToolsDraft>? readToolsDraft;
 
     private SettingsDialog(MainWindow owner, DesktopUi ui, IDesktopIntegration integration, Action persist, bool external)
     {
@@ -22,8 +26,10 @@ internal sealed class SettingsDialog
         this.ui = ui;
         this.integration = integration;
         this.persist = persist;
-        this.external = external;
-        dialog = ui.Dialog(owner, ui.T("Settings", "Beállítások"), 640);
+        selectedPage = external ? 1 : 0;
+        dialog = ui.Dialog(owner, ui.T("Settings", "Beállítások"), 790);
+        dialog.SizeToContent = SizeToContent.Manual;
+        dialog.Height = Math.Min(610, dialog.MaxHeight);
         Refresh();
     }
 
@@ -36,32 +42,76 @@ internal sealed class SettingsDialog
     private void Refresh()
     {
         var title = ui.T("Settings", "Beállítások");
-        var body = DesktopUi.Vertical(15);
-        body.Margin = new Thickness(18);
-        var tabs = DesktopUi.Horizontal(7);
-        var preferences = ui.Button(ui.T("General", "Általános"), () => SelectTab(false), !external);
-        var tools = ui.Button(ui.T("External tools", "Külső eszközök"), () => SelectTab(true), external);
-        if (external)
-            preferences.IsEnabled = false;
-        tabs.Children.Add(preferences);
-        tabs.Children.Add(tools);
-        if (external)
+        var pages = new (string Label, Control Content)[]
         {
-            tabs.IsVisible = false;
-            title = ui.T("External tools", "Külső eszközök");
-        }
-
-        body.Children.Add(tabs);
-        body.Children.Add(external ? ExternalToolsPage() : PreferencesPage());
-        dialog.Content = ui.Shell(dialog, title, new ScrollViewer { Content = body });
+            (ui.T("General", "Általános"), PreferencesPage()),
+            (ui.T("External tools", "Külső eszközök"), ExternalToolsPage(readToolsDraft?.Invoke())),
+            (ui.T("Appearance", "Megjelenés"), AppearancePage()),
+            (ui.T("Updates", "Frissítések"), UpdatesPage()),
+            (ui.T("About", "Névjegy"), CloseablePage(AboutPage.Create(dialog, ui, integration.Version)))
+        };
+        var navigation = new ListBox
+        {
+            MinWidth = 142,
+            Padding = new Thickness(8, 12),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            ItemsSource = pages.Select(item => item.Label).ToArray(),
+            SelectedIndex = selectedPage
+        };
+        DesktopUi.Describe(navigation, ui.T("Settings pages", "Beállítási lapok"));
+        var sidebar = new Border
+        {
+            Background = ui.Surface,
+            BorderBrush = ui.Border,
+            BorderThickness = new Thickness(0, 0, 1, 0),
+            Child = navigation
+        };
+        var page = new ContentControl
+        {
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch,
+            Content = pages[navigation.SelectedIndex].Content
+        };
+        navigation.SelectionChanged += (_, _) =>
+        {
+            var index = navigation.SelectedIndex;
+            if (index < 0)
+                return;
+            selectedPage = index;
+            page.Content = pages[index].Content;
+        };
+        var body = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Children = { sidebar } };
+        DesktopUi.Add(body, page, 0, 1);
+        dialog.Content = ui.Shell(dialog, title, body);
     }
 
-    private void SelectTab(bool showTools)
+    private void ReturnToGeneral()
     {
-        if (showTools == external)
-            return;
-        external = showTools;
+        readToolsDraft = null;
+        selectedPage = 0;
         Refresh();
+    }
+
+    private Control Page(Control content, params Button[] actions)
+    {
+        var scroll = new ScrollViewer
+        {
+            Padding = new Thickness(18, 14),
+            Content = content
+        };
+        var footer = ui.Footer(actions);
+        footer.Margin = new Thickness(18, 10, 18, 12);
+        var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Children = { scroll } };
+        DesktopUi.Add(layout, footer, 1);
+        return layout;
+    }
+
+    private Control CloseablePage(Control content)
+    {
+        var close = ui.Button(ui.T("Close", "Bezárás"), dialog.Close);
+        close.IsCancel = true;
+        return Page(content, close);
     }
 
     private Control PreferencesPage()
@@ -69,16 +119,8 @@ internal sealed class SettingsDialog
         var page = DesktopUi.Vertical(12);
         var form = ui.Form();
         var state = ui.Settings;
-        var theme = ui.Choice(ui.T("Theme", "Téma"), Enum.GetValues<AppTheme>(), state.Theme, value => value switch
-        {
-            AppTheme.Light => ui.T("Light", "Világos"),
-            AppTheme.Dark => ui.T("Dark", "Sötét"),
-            _ => ui.T("System", "Rendszer")
-        });
         var language = ui.Choice(ui.T("Language", "Nyelv"), Enum.GetValues<AppLanguage>(), state.Language,
             value => value == AppLanguage.Hungarian ? "Magyar" : "English");
-        var font = ui.Choice(ui.T("Font size", "Betűméret"), new[] { 12, 14, 16, 18 }, state.FontSize,
-            value => value.ToString());
         var shellLabel = ui.T("Command format", "Parancsformátum");
         var shell = ui.Choice(shellLabel, Enum.GetValues<CommandShell>(), state.CommandShell,
             value => value == CommandShell.PowerShell ? "PowerShell" : ui.T("Command Prompt (CMD)", "Parancssor (CMD)"));
@@ -94,9 +136,7 @@ internal sealed class SettingsDialog
                 _ => ui.T("Off", "Kikapcsolva")
             });
 
-        ui.Field(form, ui.T("Theme", "Téma"), theme);
         ui.Field(form, ui.T("Language", "Nyelv"), language);
-        ui.Field(form, ui.T("Font size", "Betűméret"), font);
         ui.Field(form, shellLabel, shell);
         ui.Field(form, ui.T("Build notifications", "Buildértesítések"), notifications);
         ui.Field(form, "", signIn);
@@ -115,19 +155,9 @@ internal sealed class SettingsDialog
             Refresh();
         }
 
-        theme.SelectionChanged += (_, _) =>
-        {
-            state.Theme = DesktopUi.Value(theme, state.Theme);
-            ApplyAppearance();
-        };
         language.SelectionChanged += (_, _) =>
         {
             state.Language = DesktopUi.Value(language, state.Language);
-            ApplyAppearance();
-        };
-        font.SelectionChanged += (_, _) =>
-        {
-            state.FontSize = DesktopUi.Value(font, state.FontSize);
             ApplyAppearance();
         };
         shell.SelectionChanged += (_, _) =>
@@ -163,8 +193,14 @@ internal sealed class SettingsDialog
             persist();
         };
 
-        var update = DesktopUi.Vertical(7);
-        update.Children.Add(ui.Text($"Barbarian {integration.Version}", weight: FontWeight.SemiBold));
+        return CloseablePage(page);
+    }
+
+    private Control UpdatesPage()
+    {
+        var update = DesktopUi.Vertical(10);
+        update.Children.Add(ui.Heading(ui.T("Updates", "Frissítések")));
+        update.Children.Add(ui.Text(ui.T($"Current version {integration.Version}", $"Jelenlegi verzió {integration.Version}")));
         var updateStatus = ui.Muted(integration.UpdateStatus);
         updateStatus.TextWrapping = TextWrapping.Wrap;
         update.Children.Add(updateStatus);
@@ -173,22 +209,15 @@ internal sealed class SettingsDialog
         var restart = ui.Button(ui.T("Restart to update", "Újraindítás a frissítéshez"), integration.RestartToUpdate, true);
         buttons.Children.Add(check);
         buttons.Children.Add(restart);
-        buttons.Children.Add(AboutDialog.RepositoryLink(ui));
-        var aboutLabel = ui.T("About", "Névjegy");
-        var about = new HyperlinkButton { Content = aboutLabel, Padding = new Thickness(7, 4), VerticalAlignment = VerticalAlignment.Center };
-        DesktopUi.Describe(about, aboutLabel, ui.T("Version and license", "Verzió és licenc"));
-        about.Click += async (_, _) => await AboutDialog.ShowAsync(dialog, ui, integration.Version);
-        buttons.Children.Add(about);
-        update.Children.Add(buttons);
-        page.Children.Add(new Border
+        var releasesLabel = ui.T("Release notes", "Kiadási megjegyzések");
+        var releases = new HyperlinkButton
         {
-            Child = update,
-            Background = ui.Surface,
-            BorderBrush = ui.Border,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(5),
-            Padding = new Thickness(11)
-        });
+            Content = releasesLabel, NavigateUri = new Uri(WindowsServices.RepositoryUrl + "/releases"),
+            Padding = new Thickness(7, 4), VerticalAlignment = VerticalAlignment.Center
+        };
+        DesktopUi.Describe(releases, releasesLabel);
+        buttons.Children.Add(releases);
+        update.Children.Add(buttons);
 
         void RefreshUpdate()
         {
@@ -197,12 +226,13 @@ internal sealed class SettingsDialog
             DesktopUi.Describe(updateStatus, updateStatus.Text ?? "");
         }
 
-        EventHandler<VisualTreeAttachmentEventArgs> detach = (_, _) =>
-            integration.UpdateStateChanged -= UpdateChanged;
-        update.DetachedFromVisualTree += detach;
         void UpdateChanged() => Dispatcher.UIThread.Post(RefreshUpdate);
-        integration.UpdateStateChanged += UpdateChanged;
-        RefreshUpdate();
+        update.AttachedToVisualTree += (_, _) =>
+        {
+            integration.UpdateStateChanged += UpdateChanged;
+            RefreshUpdate();
+        };
+        update.DetachedFromVisualTree += (_, _) => integration.UpdateStateChanged -= UpdateChanged;
         check.Click += async (_, _) =>
         {
             check.IsEnabled = false;
@@ -221,26 +251,27 @@ internal sealed class SettingsDialog
             }
         };
 
-        var close = ui.Button(ui.T("Close", "Bezárás"), dialog.Close);
-        close.IsCancel = true;
-        page.Children.Add(ui.Footer(close));
-        return page;
+        return CloseablePage(update);
     }
 
-    private Control ExternalToolsPage()
+    private Control ExternalToolsPage(ToolsDraft? draft)
     {
         var page = DesktopUi.Vertical(12);
         var form = ui.Form();
         var state = ui.Settings;
         var favorites = state.GitClient;
-        var bari = DesktopUi.Entry(ui.T("bari executable", "A bari futtatható fájlja"), state.BariPath);
+        draft ??= new ToolsDraft(state.BariPath, state.BinaryRepositoryPath, favorites.Kind, favorites.Executable,
+            string.Join("\n", favorites.Arguments));
+        var bari = DesktopUi.Entry(ui.T("bari executable", "A bari futtatható fájlja"), draft.BariPath);
         bari.Watermark = ui.T("Detect on PATH or in C:\\Bari", "Keresés a PATH-ban vagy a C:\\Bari mappában");
-        var binRepos = DesktopUi.Entry(ui.T("Binary repository", "Bináris fájlok tárolója"), state.BinaryRepositoryPath);
+        var binRepos = DesktopUi.Entry(ui.T("Binary repository", "Bináris fájlok tárolója"), draft.BinaryRepository);
         binRepos.Watermark = ui.T("Use BINREPOS when empty", "Üres mező esetén a BINREPOS értéke");
-        var kind = ui.Choice(ui.T("Git client", "Git-kliens"), Enum.GetValues<GitClientKind>(), favorites.Kind,
+        var kind = ui.Choice(ui.T("Git client", "Git-kliens"), Enum.GetValues<GitClientKind>(), draft.Kind,
             value => value == GitClientKind.SourceGit ? "SourceGit" : ui.T("Custom", "Egyéni"));
-        var executable = DesktopUi.Entry(ui.T("Git executable", "A Git-kliens futtatható fájlja"), favorites.Executable);
-        var arguments = DesktopUi.Entry(ui.T("Git arguments", "A Git-kliens argumentumai"), string.Join("\n", favorites.Arguments));
+        var executable = DesktopUi.Entry(ui.T("Git executable", "A Git-kliens futtatható fájlja"), draft.Executable);
+        var arguments = DesktopUi.Entry(ui.T("Git arguments", "A Git-kliens argumentumai"), draft.Arguments);
+        readToolsDraft = () => new ToolsDraft(bari.Text, binRepos.Text, DesktopUi.Value(kind, draft.Kind),
+            executable.Text, arguments.Text);
         arguments.AcceptsReturn = true;
         arguments.MinHeight = 75;
         arguments.MaxHeight = 130;
@@ -291,7 +322,7 @@ internal sealed class SettingsDialog
         ui.Field(form, "", hint);
         page.Children.Add(form);
 
-        var cancel = ui.Button(ui.T("Cancel", "Mégse"), () => SelectTab(false));
+        var cancel = ui.Button(ui.T("Cancel", "Mégse"), ReturnToGeneral);
         cancel.IsCancel = true;
         var save = ui.Button(ui.T("Save", "Mentés"), () =>
         {
@@ -304,10 +335,9 @@ internal sealed class SettingsDialog
                 Arguments = string.IsNullOrEmpty(arguments.Text) ? [] : arguments.Text.Replace("\r\n", "\n").Split('\n')
             };
             owner.RefreshPreferences();
-            SelectTab(false);
+            ReturnToGeneral();
         }, true);
         save.IsDefault = true;
-        page.Children.Add(ui.Footer(cancel, save));
-        return page;
+        return Page(page, cancel, save);
     }
 }

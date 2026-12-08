@@ -58,15 +58,12 @@ internal sealed partial class DesktopUi(UserSettings settings)
     {
         var dark = theme == ThemeVariant.Dark;
         Paint(Background, dark, "#252525", "#F3F2F0");
-        Paint(TitleBar, dark, "#3B302A", "#F1E1D5");
         Paint(Surface, dark, "#303030", "#FAF9F8");
         Paint(Foreground, dark, "#ECEAE8", "#242322");
         Paint(Secondary, dark, "#C2BDB8", "#5A534E");
         Paint(ProfileNameHint, dark, "#929292", "#626262");
         Paint(Border, dark, "#645C56", "#BEB5AF");
-        Paint(Accent, dark, "#FF994F", "#A54512");
-        Paint(AccentText, dark, "#261811", "#FFFFFF");
-        Paint(Selected, dark, "#473629", "#F7E5D6");
+        UpdateAccent(dark);
         Paint(Console, dark, "#252525", "#FAF9F8");
         Paint(Warning, dark, "#EAC36B", "#795300");
         Paint(Error, dark, "#FF8982", "#AF2935");
@@ -89,6 +86,8 @@ internal sealed partial class DesktopUi(UserSettings settings)
         window.ExtendClientAreaChromeHints = ExtendClientAreaChromeHints.NoChrome;
         EventHandler change = (_, _) => UpdatePalette(window.ActualThemeVariant);
         window.ActualThemeVariantChanged += change;
+        if (window is MainWindow)
+            WatchSystemAccent(window);
         void SizeChanged() => window.FontSize = Settings.FontSize;
         AppearanceChanged += SizeChanged;
         window.Closed += (_, _) =>
@@ -99,7 +98,7 @@ internal sealed partial class DesktopUi(UserSettings settings)
     }
 
     internal Control Shell(Window window, string title, Control body, Button? extra = null,
-        bool resizable = false)
+        bool resizable = false, string? version = null)
     {
         window.Title = title;
         var shell = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
@@ -117,6 +116,12 @@ internal sealed partial class DesktopUi(UserSettings settings)
             VerticalAlignment = VerticalAlignment.Center,
             Children = { Icon("Brand", Accent, 23), Text(title, 17, FontWeight.SemiBold) }
         };
+        if (!string.IsNullOrEmpty(version))
+        {
+            var versionLabel = Muted(version);
+            versionLabel.FontSize = 11;
+            heading.Children.Add(versionLabel);
+        }
         heading.IsHitTestVisible = false;
         var dragArea = new Border { Background = Brushes.Transparent, Child = heading };
         dragArea.PointerPressed += (_, e) =>
@@ -246,6 +251,35 @@ internal sealed partial class DesktopUi(UserSettings settings)
         if (clicked is not null)
             button.Click += (_, _) => clicked();
         return button;
+    }
+
+    internal Button PlayButton(Func<LaunchTarget> resolve)
+    {
+        var button = IconButton("Play", T("Launch product", "Termék indítása"), color: PlayGreen);
+        ToolTip.AddToolTipOpeningHandler(button, (_, _) =>
+        {
+            var description = AutomationProperties.GetHelpText(button);
+            var modified = ProductModifiedTime(resolve());
+            ToolTip.SetTip(button, modified is null ? description : $"{description}{Environment.NewLine}{modified}");
+        });
+        return button;
+    }
+
+    private string? ProductModifiedTime(LaunchTarget target)
+    {
+        if (!target.IsAvailable || target.Path is null)
+            return null;
+
+        var file = new FileInfo(target.Path);
+        if (!file.Exists)
+            return null;
+        var modified = file.LastWriteTimeUtc;
+        var age = DateTime.UtcNow - modified;
+        var minutes = (long)Math.Abs(age.TotalMinutes);
+        var relative = minutes == 0 ? T("just now", "épp most")
+            : age < TimeSpan.Zero ? T(minutes == 1 ? "in 1 minute" : $"in {minutes} minutes", $"{minutes} perc múlva")
+            : T(minutes == 1 ? "1 minute ago" : $"{minutes} minutes ago", $"{minutes} perce");
+        return $"{T("Modified", "Módosítva")}: {modified.ToLocalTime():G} ({relative})";
     }
 
     internal Button CopyButton(Window owner, string name, Func<string?> getText)

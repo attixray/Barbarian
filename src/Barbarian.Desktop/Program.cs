@@ -17,6 +17,9 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args is [ProfileTerminal.HelperSwitch, "cmd" or "powershell"])
+            return ProfileTerminal.StartShell(args[1] == "cmd");
+
         VelopackApp.Build()
             .SetAutoApplyOnStartup(false)
             .OnBeforeUninstallFastCallback(_ => WindowsServices.RemoveSignInEntry())

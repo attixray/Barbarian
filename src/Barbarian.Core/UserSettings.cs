@@ -2,6 +2,8 @@ namespace Barbarian.Core;
 
 public enum AppTheme { System, Light, Dark }
 
+public enum AppAccent { Green, Orange, Blue, Teal, Purple, Pink, Gray, System }
+public enum AccentIntensity { High, Medium, Low }
 public enum AppLanguage { English, Hungarian }
 
 public enum NotificationMode { AllCompletions, FailuresOnly, Off }
@@ -29,6 +31,10 @@ public sealed record WindowBounds(double X, double Y, double Width, double Heigh
 public sealed class UserSettings
 {
     public AppTheme Theme { get; set; } = AppTheme.System;
+
+    public AppAccent AccentColor { get; set; } = AppAccent.Orange;
+
+    public AccentIntensity ColorIntensity { get; set; } = AccentIntensity.Medium;
 
     public AppLanguage Language { get; set; } = AppLanguage.English;
 

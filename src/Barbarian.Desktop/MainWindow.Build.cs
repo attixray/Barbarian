@@ -32,7 +32,7 @@ public sealed partial class MainWindow
         {
             var build = ui.IconButton("Build", DesktopLabels.Operation(ui, Settings.RunMode));
             build.Click += async (_, _) => await RunAsync(profile.Settings, profile.Name);
-            var play = ui.IconButton("Play", Localize("Launch product", "Termék indítása"), color: ui.PlayGreen);
+            var play = ui.PlayButton(() => ResolveProduct(profile.Settings));
             play.Click += async (_, _) => await LaunchProductAsync(profile.Settings);
             var solution = ui.IconButton("VS", Localize("Open in Visual Studio", "Megnyitás a Visual Studióban"), color: ui.VisualStudio);
             solution.Click += async (_, _) => await GenerateAndOpenSolutionAsync(profile);
@@ -147,7 +147,7 @@ public sealed partial class MainWindow
             ui.DescribeCommandCopy(row.Copy, Details(command, active,
                 DesktopLabels.BuildIssueText(ui, BuildAvailability.Check(catalog, worktree?.Path, Settings.BariPath, settings))));
             DesktopUi.Describe(row.More, Localize("Profile actions", "Profilműveletek"),
-                Details(row.Profile.Name, Localize("Generate a solution, clean, edit or delete this profile.", "Megoldás létrehozása, tisztítás, profilszerkesztés vagy törlés.")));
+                Details(row.Profile.Name, Localize("Launch the product, run a build, open the output or terminal, or manage this profile.", "Termékindítás, build futtatása, kimenet vagy terminál megnyitása és profilkezelés.")));
         }
     }
 
@@ -183,9 +183,9 @@ public sealed partial class MainWindow
         return DesktopLabels.BuildIssueText(ui, BuildAvailability.Check(catalog, worktree?.Path, Settings.BariPath, settings));
     }
 
-    private async Task<BuildRun?> RunAsync(BuildSettings settings, string profileName, BariOperation? utility = null)
+    private async Task<BuildRun?> RunAsync(BuildSettings settings, string profileName, BariOperation? operation = null)
     {
-        var effective = Effective(settings, utility ?? Settings.RunMode);
+        var effective = Effective(settings, operation ?? Settings.RunMode);
         var current = worktree;
         var issue = RunIssue(effective);
         if (issue.Length != 0)
@@ -273,7 +273,34 @@ public sealed partial class MainWindow
                 await ui.Notice(this, Localize("Could not save profiles", "A profilok mentése sikertelen"), ex.Message);
             }
         };
-        var menu = UtilityMenu(() => profile.Settings, () => profile.Name);
+        var menu = UtilityMenu(() => profile.Settings, () => profile.Name,
+            BariOperation.Build, BariOperation.Rebuild, BariOperation.Clean, BariOperation.Pack, BariOperation.GenerateSolution);
+        var launchLabel = Localize("Launch product", "Termék indítása");
+        var launch = new MenuItem { Header = launchLabel, Icon = DesktopUi.Icon("Play", ui.PlayGreen, 16) };
+        launch.Click += async (_, _) => await LaunchProductAsync(profile.Settings);
+        menu.Items.Insert(0, new Separator());
+        menu.Items.Insert(0, launch);
+        var revealLabel = Localize("Reveal in File Explorer", "Megjelenítés a Fájlkezelőben");
+        var reveal = new MenuItem { Header = revealLabel, Icon = DesktopUi.Icon("Folder", ui.Foreground, 16) };
+        menu.Opening += (_, _) =>
+        {
+            var target = ResolveProduct(profile.Settings);
+            var active = worktree?.Path ?? "";
+            var busy = maintenance.ContainsKey(active);
+            launch.IsEnabled = worktree is { IsAvailable: true } && target.IsAvailable && !busy;
+            DesktopUi.Describe(launch, launchLabel, Details(launchLabel, target.Path,
+                DesktopLabels.LaunchIssueText(ui, target.Issue), busy ? MaintenanceIssue(active) : null));
+            reveal.IsEnabled = target.IsAvailable;
+            DesktopUi.Describe(reveal, revealLabel, Details(profile.Name, target.Path, DesktopLabels.LaunchIssueText(ui, target.Issue)));
+        };
+        reveal.Click += async (_, _) =>
+        {
+            var target = ResolveProduct(profile.Settings);
+            await LaunchAsync(() => ExternalTools.OpenOutputFolder(target),
+                Localize("Cannot open output folder", "A kimeneti mappa nem nyitható meg"), target.Path);
+        };
+        menu.Items.Add(reveal);
+        AddProfileTerminalItem(menu, profile);
         menu.Items.Add(new Separator());
         menu.Items.Add(edit);
         menu.Items.Add(delete);
@@ -281,10 +308,38 @@ public sealed partial class MainWindow
         return more;
     }
 
-    private MenuFlyout UtilityMenu(Func<BuildSettings> settings, Func<string> name)
+    private void AddProfileTerminalItem(MenuFlyout menu, BuildProfile profile)
+    {
+        var shell = Settings.CommandShell;
+        var shellName = shell == CommandShell.Cmd ? "CMD" : "PowerShell";
+        var label = Localize($"Edit command in {shellName}…", $"Parancs szerkesztése itt: {shellName}…");
+        var item = new MenuItem { Header = label };
+        menu.Opening += (_, _) =>
+        {
+            var directory = ExternalTools.ProductOutputDirectory(worktree?.Path, profile.Settings.Product);
+            var line = CommandPlan(profile.Settings).TerminalCommand(shell);
+            var issue = !Directory.Exists(directory)
+                ? Localize("The product output folder does not exist.", "A termék kimeneti mappája nem létezik.")
+                : line is null ? Localize("The command cannot be entered as a single editable line.",
+                    "A parancs nem írható be egyetlen szerkeszthető sorként.") : null;
+            item.IsEnabled = issue is null;
+            DesktopUi.Describe(item, label, Details(profile.Name, directory, line, issue ??
+                Localize("Edit the command, then press Enter to run it.", "A parancs szerkeszthető. Az Enter indítja el.")));
+        };
+        item.Click += async (_, _) =>
+        {
+            var plan = CommandPlan(profile.Settings);
+            var directory = ExternalTools.ProductOutputDirectory(plan.WorkingDirectory, profile.Settings.Product);
+            if (directory is not null && plan.TerminalCommand(shell) is { } line)
+                await LaunchAsync(() => ProfileTerminal.Open(shell, line, directory, plan.WorkingDirectory), label, directory);
+        };
+        menu.Items.Add(item);
+    }
+
+    private MenuFlyout UtilityMenu(Func<BuildSettings> settings, Func<string> name, params BariOperation[] operations)
     {
         var menu = new MenuFlyout();
-        foreach (var operation in new[] { BariOperation.GenerateSolution, BariOperation.Clean })
+        foreach (var operation in operations)
         {
             var label = DesktopLabels.Operation(ui, operation);
             var item = new MenuItem { Header = label };
