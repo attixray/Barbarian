@@ -1,5 +1,12 @@
 # Windows x64 verification
 
+## Barbarian 1.0.8 release
+
+- With a background picture, profile rows and the compact log console showed the picture slightly through their 80% fills in Dark (English) and Light (Hungarian). Text stayed readable. With None they remained opaque.
+- With 14 profiles and 12 visible rows, a 1000-pixel window showed exactly 12 rows with a scrollbar. At 670 pixels the list stopped at four whole rows and at 520 pixels at one, each time keeping the expanded build log's toolbar and at least two output lines. With four profiles and eight rows chosen, the list area kept eight rows of space with empty room below the profiles, and the handle dragged to 12, which was saved. The user tried the build with a copy of their own settings before release.
+- Retook the dark and light main window screenshots from the 1.0.8 Release build.
+- The Release build completed with zero warnings and errors. All 118 automated tests passed, including the extended settings test that clamps stored values above 12.
+
 ## Barbarian 1.0.7 release
 
 - Moved the MIT license and third-party licenses to the bottom of the About page so the face in its picture stays visible. Captured the page at the default Settings size in Dark (English) and Light (Hungarian). The heading, license controls and Close button stayed readable while the face and the middle of the picture showed through a lighter veil. The expanded license still scrolls.

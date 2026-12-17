@@ -4,7 +4,7 @@ Barbarian is a Windows desktop app for building Suite products with [bari](https
 
 **[Download the Windows x64 installer](https://github.com/attixray/Barbarian/releases/latest/download/Barbarian-win-Setup.exe)** · [Portable ZIP](https://github.com/attixray/Barbarian/releases/latest/download/Barbarian-win-Portable.zip) · [Release notes](https://github.com/attixray/Barbarian/releases/latest)
 
-![Barbarian 1.0.6 in dark mode over the Highlands background, with four saved profiles in a three-row list, the resize handle below it and the suite.yaml pencil](docs/images/barbarian-desktop.png)
+![Barbarian 1.0.8 in dark mode over the Highlands background, with translucent profile rows and build log, four saved profiles in a three-row list, the resize handle below it and the suite.yaml pencil](docs/images/barbarian-desktop.png)
 
 ## First build
 
@@ -77,7 +77,7 @@ dotnet run --project src/Barbarian.Desktop
 Use PowerShell 7 to build the self-contained Windows installer and update feed.
 
 ```powershell
-./scripts/Pack.ps1 -Version 1.0.7
+./scripts/Pack.ps1 -Version 1.0.8
 ```
 
 The installer, portable ZIP and Velopack packages are written to `artifacts/releases`.
