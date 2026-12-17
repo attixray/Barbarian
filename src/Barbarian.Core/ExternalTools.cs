@@ -215,6 +215,32 @@ public static class ExternalTools
 
     public static void OpenWorktreeFolder(string worktree) => OpenDirectory(worktree);
 
+    /// <summary>Opens a file with the program Windows associates with its extension, or asks which one to use.</summary>
+    public static void OpenInDefaultEditor(string file)
+    {
+        if (string.IsNullOrWhiteSpace(file) || !Path.IsPathFullyQualified(file) || !File.Exists(file))
+            throw new FileNotFoundException("The file could not be found.", file);
+
+        var path = Path.GetFullPath(file);
+        var startInfo = new ProcessStartInfo(path)
+        {
+            WorkingDirectory = Path.GetDirectoryName(path) ?? "",
+            UseShellExecute = true
+        };
+        try
+        {
+            using var process = Process.Start(startInfo);
+        }
+        catch (Win32Exception exception) when (exception.NativeErrorCode == NoAssociation)
+        {
+            // Without a registered editor Windows can still offer its "Open with" chooser.
+            startInfo.Verb = "openas";
+            using var process = Process.Start(startInfo);
+        }
+    }
+
+    private const int NoAssociation = 1155;
+
     private static void OpenDirectory(string? directory)
     {
         if (string.IsNullOrWhiteSpace(directory) || !Path.IsPathFullyQualified(directory) || !Directory.Exists(directory))

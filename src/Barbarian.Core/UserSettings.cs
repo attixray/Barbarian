@@ -10,6 +10,8 @@ public enum NotificationMode { AllCompletions, FailuresOnly, Off }
 
 public enum CommandShell { Cmd, PowerShell }
 
+public enum BackgroundImage { None, Highlands, Sunset, Shepherd }
+
 public enum GitClientKind { SourceGit, Custom }
 
 public sealed record GitClientSettings
@@ -39,6 +41,15 @@ public sealed class UserSettings
     public AppLanguage Language { get; set; } = AppLanguage.English;
 
     public int FontSize { get; set; } = 14;
+
+    public BackgroundImage Background { get; set; } = BackgroundImage.Highlands;
+
+    public const int DefaultVisibleProfiles = 4;
+
+    public const int MaxVisibleProfiles = 50;
+
+    /// <summary>How many saved profiles fit in the list before it scrolls.</summary>
+    public int VisibleProfiles { get; set; } = DefaultVisibleProfiles;
 
     public CommandShell CommandShell { get; set; } = CommandShell.Cmd;
 

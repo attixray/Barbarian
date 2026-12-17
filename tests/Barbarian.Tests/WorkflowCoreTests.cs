@@ -74,6 +74,8 @@ public sealed class WorkflowCoreTests
         Assert.Equal(AppAccent.Orange, settings.AccentColor);
         Assert.Equal(AccentIntensity.Medium, settings.ColorIntensity);
         Assert.Equal(14, settings.FontSize);
+        Assert.Equal(BackgroundImage.Highlands, settings.Background);
+        Assert.Equal(UserSettings.DefaultVisibleProfiles, settings.VisibleProfiles);
         Assert.False(settings.LaunchWhenFinished);
         Assert.Equal(CommandShell.Cmd, settings.CommandShell);
         Assert.Equal(BariOperation.Build, settings.RunMode);
@@ -113,6 +115,18 @@ public sealed class WorkflowCoreTests
         Assert.Equal(new[] { secondRepo, firstRepo }, restored.Repositories.Select(item => item.Root));
         Assert.Equal(linkedCheckout, restored.Repositories[1].LastWorktree);
         Assert.Equal(new[] { "-C", "{worktree}" }, restored.GitClient.Arguments);
+
+        restored.Background = BackgroundImage.None;
+        restored.VisibleProfiles = 7;
+        store.Save(restored);
+        var reloaded = new SettingsStore(data.Path).Load();
+        Assert.Equal(BackgroundImage.None, reloaded.Background);
+        Assert.Equal(7, reloaded.VisibleProfiles);
+
+        restored.VisibleProfiles = 0;
+        store.Save(restored);
+        Assert.Equal(UserSettings.DefaultVisibleProfiles, new SettingsStore(data.Path).Load().VisibleProfiles);
+        restored.VisibleProfiles = 7;
 
         restored.LaunchWhenFinished = false;
         restored.FontSize = 18;

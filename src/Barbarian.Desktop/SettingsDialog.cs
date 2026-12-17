@@ -48,7 +48,7 @@ internal sealed partial class SettingsDialog
             (ui.T("External tools", "Külső eszközök"), ExternalToolsPage(readToolsDraft?.Invoke())),
             (ui.T("Appearance", "Megjelenés"), AppearancePage()),
             (ui.T("Updates", "Frissítések"), UpdatesPage()),
-            (ui.T("About", "Névjegy"), CloseablePage(AboutPage.Create(dialog, ui, integration.Version)))
+            (ui.T("About", "Névjegy"), Backdrop.WrapAbout(ui, CloseablePage(AboutPage.Create(dialog, ui, integration.Version))))
         };
         var navigation = new ListBox
         {

@@ -219,6 +219,13 @@ public sealed partial class MainWindow
         DesktopUi.Describe(versionCopy, Localize("Copy Suite version", "A Suite-verzió másolása"), versionInfo);
         versionCopy.IsEnabled = rootVersion is not null;
         pins.IsEnabled = worktreeReady;
+        var manifest = ManifestPath(active);
+        var editLabel = Localize("Edit suite.yaml", "A suite.yaml szerkesztése");
+        var manifestReady = manifest is not null && File.Exists(manifest);
+        DesktopUi.Describe(editManifest, editLabel, Details(editLabel,
+            Localize("Opens the file in its default editor.", "A fájl megnyitása az alapértelmezett szerkesztőben."), manifest,
+            manifestReady ? null : Localize("suite.yaml was not found in this worktree.", "Ebben a munkafában nincs suite.yaml.")));
+        editManifest.IsEnabled = manifestReady;
         var revealLabel = Localize("Reveal in File Explorer", "Megnyitás a Fájlkezelőben");
         DesktopUi.Describe(revealWorktree, revealLabel, Details(revealLabel, active,
             worktreeReady ? null : DesktopLabels.BuildIssueText(ui, BuildIssue.MissingWorktree)));
@@ -263,6 +270,17 @@ public sealed partial class MainWindow
         }
 
         await LaunchAsync(target.Launch, Localize("Cannot open Git client", "A Git-kliens nem nyitható meg"), target.Path);
+    }
+
+    private string? ManifestPath(string active) =>
+        catalog?.ManifestPath ?? (active.Length > 0 ? Path.Combine(active, "suite.yaml") : null);
+
+    private async Task EditManifestAsync()
+    {
+        if (ManifestPath(worktree?.Path ?? "") is not { } manifest)
+            return;
+        await LaunchAsync(() => ExternalTools.OpenInDefaultEditor(manifest),
+            Localize("Cannot open suite.yaml", "A suite.yaml nem nyitható meg"), manifest);
     }
 
     private async Task OpenPinsAsync()

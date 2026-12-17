@@ -87,7 +87,33 @@ internal sealed partial class SettingsDialog
         appearance.Children.Add(AppearanceRow(modeLabel, mode));
         appearance.Children.Add(AppearanceRow(accentLabel, accent, accentCaption));
         appearance.Children.Add(AppearanceRow(intensityLabel, intensity));
+        var backgroundLabel = ui.T("Background image", "Háttérkép");
+        var backgroundCaption = ui.Muted(Backdrop.Name(ui, state.Background));
+        var background = Options(backgroundLabel, Backdrop.Choices, state.Background, value =>
+        {
+            var name = Backdrop.Name(ui, value);
+            if (Backdrop.Picture(value) is not { } picture)
+            {
+                var text = ui.Text(name);
+                text.HorizontalAlignment = HorizontalAlignment.Center;
+                text.VerticalAlignment = VerticalAlignment.Center;
+                return (name, new Border { MinWidth = 52, Height = 34, Padding = new Thickness(6, 0), Child = text });
+            }
+            var thumbnail = new Border
+            {
+                Width = 52, Height = 34, CornerRadius = new CornerRadius(3), ClipToBounds = true,
+                Child = new Image { Source = picture, Stretch = Stretch.UniformToFill }
+            };
+            return (name, thumbnail);
+        }, value =>
+        {
+            state.Background = value;
+            backgroundCaption.Text = Backdrop.Name(ui, value);
+            owner.RefreshPreferences();
+        }, new Thickness(3));
+
         appearance.Children.Add(AppearanceRow(fontLabel, font));
+        appearance.Children.Add(AppearanceRow(backgroundLabel, background, backgroundCaption));
         return CloseablePage(appearance);
     }
 

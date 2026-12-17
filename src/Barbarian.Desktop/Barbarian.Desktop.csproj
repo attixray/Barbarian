@@ -22,5 +22,9 @@
     <None Include="..\..\docs\ThirdParty.md" Link="ThirdParty.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\docs\licenses\*" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="Assets\Barbarian.ico" LogicalName="Barbarian.Icon" />
+    <EmbeddedResource Include="Assets\Backgrounds\main-1.jpg" LogicalName="Barbarian.Background.Main1" />
+    <EmbeddedResource Include="Assets\Backgrounds\main-2.jpg" LogicalName="Barbarian.Background.Main2" />
+    <EmbeddedResource Include="Assets\Backgrounds\main-3.jpg" LogicalName="Barbarian.Background.Main3" />
+    <EmbeddedResource Include="Assets\Backgrounds\about.jpg" LogicalName="Barbarian.Background.About" />
   </ItemGroup>
 </Project>

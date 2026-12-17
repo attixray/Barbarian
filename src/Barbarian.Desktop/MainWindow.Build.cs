@@ -80,6 +80,8 @@ public sealed partial class MainWindow
             profileRows.Children.Add(row);
             rows.Add(new ProfileRow(profile, row, check, name, values, build, play, solution, copy, more));
         }
+
+        ApplyProfileViewport();
     }
 
     private void RefreshActions()

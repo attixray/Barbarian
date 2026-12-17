@@ -26,6 +26,7 @@ public sealed partial class MainWindow : Window
     private readonly TextBox version;
     private readonly Button versionCopy;
     private readonly Button pins;
+    private readonly Button editManifest;
     private readonly Button revealWorktree;
     private readonly Button copyWorktreePath;
     private readonly Button gitUi;
@@ -67,6 +68,8 @@ public sealed partial class MainWindow : Window
         versionCopy = ui.CopyButton(this, Localize("Copy Suite version", "A Suite-verzió másolása"), () => catalog?.Version);
         pins = ui.Button(Localize("Pinned versions…", "Rögzített verziók…"));
         pins.Click += async (_, _) => await OpenPinsAsync();
+        editManifest = ui.IconButton("Edit", Localize("Edit suite.yaml", "A suite.yaml szerkesztése"));
+        editManifest.Click += async (_, _) => await EditManifestAsync();
         revealWorktree = ui.IconButton("Folder", Localize("Reveal in File Explorer", "Megnyitás a Fájlkezelőben"));
         copyWorktreePath = ui.CopyButton(this, Localize("Copy worktree path", "Munkafa útvonalának másolása"), () => worktree?.Path);
         revealWorktree.Click += async (_, _) => await RevealWorktreeAsync();
@@ -90,6 +93,7 @@ public sealed partial class MainWindow : Window
         repository = Settings.ActiveRepository;
         error = store.LoadError;
 
+        profileRows.SizeChanged += (_, _) => ApplyProfileViewport();
         RefreshLayout();
         runner.RunStarted += RunStarted;
         runner.RunFinished += RunFinished;
@@ -256,7 +260,7 @@ public sealed partial class MainWindow : Window
 
     private void RefreshLayout()
     {
-        foreach (var control in new Control[] { repos, worktreeChoices, version, versionCopy, pins, revealWorktree, copyWorktreePath, gitUi, cleanup,
+        foreach (var control in new Control[] { repos, worktreeChoices, version, versionCopy, editManifest, pins, revealWorktree, copyWorktreePath, gitUi, cleanup,
                      profileRows, runCurrent, autoLaunchCurrent, playCurrent, toggleLog, expandLog, compactLog.Control, lastStatus, cleanupStatus, statusIcon })
             Detach(control);
 
@@ -278,6 +282,7 @@ public sealed partial class MainWindow : Window
         ui.Field(fields, Localize("Worktree", "Munkafa"), worktreeRow);
         var versionActions = DesktopUi.Horizontal(6);
         versionActions.Children.Add(versionCopy);
+        versionActions.Children.Add(editManifest);
         versionActions.Children.Add(pins);
         pins.Content = Localize("Pinned versions…", "Rögzített verziók…");
         DesktopUi.Describe(pins, pins.Content.ToString()!);
@@ -315,17 +320,18 @@ public sealed partial class MainWindow : Window
             Grid.SetColumnSpan(modes, wrap ? 2 : 1);
             Grid.SetRow(addArea, wrap ? 1 : 0);
         };
-        var profileScroll = new ScrollViewer
+        profileScroll = new ScrollViewer
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            MaxHeight = 165 + Math.Max(0, Settings.FontSize - 14) * 7,
+            MaxHeight = EstimatedProfileExtent(Settings.VisibleProfiles),
             Content = profileRows
         };
 
-        var profileSection = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto"), RowSpacing = 7 };
+        var profileSection = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto"), RowSpacing = 7 };
         profileSection.Children.Add(profileHeader);
         DesktopUi.Add(profileSection, profileScroll, 1);
+        DesktopUi.Add(profileSection, CreateProfileResizeGrip(), 2);
         var profileFrame = SectionFrame(profileSection);
 
         var current = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto,Auto"), ColumnSpacing = 6 };
@@ -375,7 +381,7 @@ public sealed partial class MainWindow : Window
         settingsButton.Background = Brushes.Transparent;
         settingsButton.BorderThickness = new Thickness(0);
         settingsButton.Click += async (_, _) => await OpenSettingsAsync(false);
-        Content = ui.Shell(this, "Barbarian", layout, settingsButton, resizable: true, version: integration.Version);
+        Content = ui.Shell(this, "Barbarian", Backdrop.Wrap(ui, layout, Settings.Background), settingsButton, resizable: true, version: integration.Version);
         RefreshSelectors();
         RefreshProfileRows();
         RefreshLogExpansion();
