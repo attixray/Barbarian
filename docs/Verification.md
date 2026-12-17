@@ -1,5 +1,13 @@
 # Windows x64 verification
 
+## Barbarian 1.0.6 release
+
+- Ran the Debug build against a real Suite checkout with isolated settings. Dragging the handle under **Saved profiles** snapped the list from four rows to two and, after a drag of about one and a half rows, to three. Double-clicking showed all four. The handle turned the accent color with its tooltip on hover. `visibleProfiles` was saved and restored after a restart.
+- The `suite.yaml` pencil between version Copy and **Pinned versions…** opened the checkout's manifest through the user's `.yaml` association (Notepad, no system-wide association). The file stayed unchanged on disk.
+- Switched the background between Highlands and Sunset in Dark and Light. The main window updated live and kept the choice after a restart. Text stayed readable over every picture. Two issues surfaced over the pictures and were fixed: the About page's Close button lost contrast against the bottom of its picture, so the fade now strengthens again behind it, and the compact Build log header kept an opaque band from the solid-background era, so it is now transparent like the rest of its frame. The resize handle now uses the secondary text color because the border color nearly vanished on the light veil.
+- Captured the README screenshots from the 1.0.6 Release build with isolated settings and a neutral fixture checkout: the dark main window, the light Hungarian main window, New profile, Settings → Appearance and Settings → About. The log and CsaBari import screenshots are unchanged.
+- The Release build completed with zero warnings and errors. All 118 automated tests passed.
+
 ## Barbarian 1.0.1 release
 
 - Native pixel checks reproduced the bright resting suggestion in both the New profile and Edit profile dialogs. With the fix, the suggestion rendered as `#929292` in dark mode and `#626262` in light mode, whether the field was idle, hovered or focused. Accepting it with Tab produced regular text and advanced focus to Product.

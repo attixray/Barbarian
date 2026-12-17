@@ -4,7 +4,7 @@ Barbarian is a Windows desktop app for building Suite products with [bari](https
 
 **[Download the Windows x64 installer](https://github.com/attixray/Barbarian/releases/latest/download/Barbarian-win-Setup.exe)** · [Portable ZIP](https://github.com/attixray/Barbarian/releases/latest/download/Barbarian-win-Portable.zip) · [Release notes](https://github.com/attixray/Barbarian/releases/latest)
 
-![Barbarian in dark mode with three profiles and a completed build and test run](docs/images/barbarian-desktop.png)
+![Barbarian 1.0.6 in dark mode over the Highlands background, with four saved profiles in a three-row list, the resize handle below it and the suite.yaml pencil](docs/images/barbarian-desktop.png)
 
 ## First build
 
@@ -41,16 +41,16 @@ The preview imports product and goal settings from compatible single-product Bui
 
 ## Appearance and updates
 
-Choose English or Hungarian in **Settings → General**. **Settings → Appearance** controls the theme, accent color, color intensity, font size and the main window's background image (**None** or one of three pictures). The **About** page has its own background. Barbarian remembers the last checkout and settings. Optional sign-in startup and close-to-tray keep build status visible in the Windows notification area.
+Choose English or Hungarian in **Settings → General**. **Settings → Appearance** controls the theme, accent color, color intensity, font size and the main window's background image: **Highlands** (the default), **Sunset**, **Shepherd** or **None**. A veil in the theme's background color keeps text readable over the picture. The **About** page has its own picture, faded behind the text and the Close button. Barbarian remembers the last checkout and settings. Optional sign-in startup and close-to-tray keep build status visible in the Windows notification area.
 
 Installed copies receive Velopack updates from GitHub Releases. Open **Settings → Updates** to check manually or read release notes. A pending update can restart the app once the build or cleanup finishes. **Settings → About** shows the running version and links to GitHub. The MIT license and the **Browse licenses** viewer for bundled third-party notices work offline.
 
 <details>
-<summary>More screenshots from Barbarian 1.0</summary>
+<summary>More screenshots</summary>
 
 **Light theme, Hungarian**
 
-![Main window in the light theme with Hungarian controls](docs/images/barbarian-main.png)
+![Main window in the light theme with Hungarian controls over the Highlands background](docs/images/barbarian-main.png)
 
 **Detached log**
 
@@ -58,9 +58,9 @@ Installed copies receive Velopack updates from GitHub Releases. Open **Settings 
 
 **Settings and About**
 
-![Settings with update, repository and About links](docs/images/barbarian-settings.png)
+![Settings → Appearance with the theme, accent, intensity, font size and background image choices](docs/images/barbarian-settings.png)
 
-![About Barbarian with the running version and expandable MIT license](docs/images/barbarian-about.png)
+![Settings → About with the running version, GitHub link, MIT license and Browse licenses over its background picture](docs/images/barbarian-about.png)
 
 </details>
 
@@ -77,7 +77,7 @@ dotnet run --project src/Barbarian.Desktop
 Use PowerShell 7 to build the self-contained Windows installer and update feed.
 
 ```powershell
-./scripts/Pack.ps1 -Version 1.0.5
+./scripts/Pack.ps1 -Version 1.0.6
 ```
 
 The installer, portable ZIP and Velopack packages are written to `artifacts/releases`.
