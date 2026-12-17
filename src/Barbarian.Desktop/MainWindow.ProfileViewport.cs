@@ -16,8 +16,8 @@ public sealed partial class MainWindow
     {
         var line = new Border
         {
-            Width = 40, Height = 3, CornerRadius = new CornerRadius(2), Background = ui.Border,
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = .7
+            Width = 40, Height = 3, CornerRadius = new CornerRadius(2), Background = ui.Secondary,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = .55
         };
         var grip = new Border
         {
@@ -32,7 +32,7 @@ public sealed partial class MainWindow
         double? startY = null;
         double startHeight = 0;
         grip.PointerEntered += (_, _) => line.Background = ui.Accent;
-        grip.PointerExited += (_, _) => { if (startY is null) line.Background = ui.Border; };
+        grip.PointerExited += (_, _) => { if (startY is null) line.Background = ui.Secondary; };
         grip.PointerPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(grip).Properties.IsLeftButtonPressed || profileScroll is null)
@@ -59,7 +59,7 @@ public sealed partial class MainWindow
             if (startY is null)
                 return;
             startY = null;
-            line.Background = grip.IsPointerOver ? ui.Accent : ui.Border;
+            line.Background = grip.IsPointerOver ? ui.Accent : ui.Secondary;
             SaveSession();
         }
         grip.PointerReleased += (_, e) =>

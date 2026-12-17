@@ -349,7 +349,7 @@ public sealed partial class MainWindow : Window
         var tools = ui.IconButton("More", Localize("Current settings actions", "Aktuális beállítások műveletei"));
         tools.Flyout = UtilityMenu(() => Settings.WorkingSettings, CurrentName, BariOperation.GenerateSolution, BariOperation.Clean);
         DesktopUi.Add(current, tools, 0, 4);
-        var logHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Background = ui.Surface };
+        var logHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         toggleLog.HorizontalAlignment = HorizontalAlignment.Stretch;
         logHeader.Children.Add(toggleLog);
         DesktopUi.Describe(expandLog, Localize("Open build log window", "Buildnapló megnyitása külön ablakban"));
