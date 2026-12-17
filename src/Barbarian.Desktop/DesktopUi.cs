@@ -29,6 +29,10 @@ internal sealed partial class DesktopUi(UserSettings settings)
     internal SolidColorBrush AccentText { get; } = new();
     internal SolidColorBrush Selected { get; } = new();
     internal SolidColorBrush Console { get; } = new();
+    /// <summary>Row and console fills that let a chosen background picture show through slightly; opaque without one.</summary>
+    internal SolidColorBrush GlassSurface { get; } = new();
+    internal SolidColorBrush GlassSelected { get; } = new();
+    internal SolidColorBrush GlassConsole { get; } = new();
     internal SolidColorBrush Warning { get; } = new();
     internal SolidColorBrush Error { get; } = new();
     internal SolidColorBrush Detail { get; } = new();
@@ -71,6 +75,7 @@ internal sealed partial class DesktopUi(UserSettings settings)
         Paint(BuildArrow, dark, "#89D7FA", "#00699A");
         Paint(PlayGreen, dark, "#94EC8D", "#148032");
         Paint(VisualStudio, dark, "#C69CF1", "#65379E");
+        UpdateGlass();
         PaletteChanged?.Invoke();
 
         static void Paint(SolidColorBrush brush, bool dark, string darkValue, string lightValue)

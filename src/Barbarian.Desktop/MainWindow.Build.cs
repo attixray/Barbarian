@@ -118,7 +118,7 @@ public sealed partial class MainWindow
             row.Check.Opacity = matches ? 1 : 0;
             row.Border.BorderBrush = matches ? ui.Accent : ui.Border;
             row.Border.BorderThickness = new Thickness(matches ? 4 : 1, 1, 1, 1);
-            row.Border.Background = matches ? ui.Selected : ui.Surface;
+            row.Border.Background = matches ? ui.GlassSelected : ui.GlassSurface;
             var buildIssue = RunIssue(settings);
             var product = ResolveProduct(settings);
             var solution = ExternalTools.ResolveSolution(active, settings);
@@ -453,6 +453,7 @@ public sealed partial class MainWindow
         expandLog.IsEnabled = latestRun is not null;
         compactLog.Control.IsVisible = Settings.LogExpanded;
         logPanel.VerticalAlignment = Settings.LogExpanded ? VerticalAlignment.Stretch : VerticalAlignment.Top;
+        ApplyProfileViewport();
     }
 
     private void RunStarted(BuildRun run) => Dispatcher.UIThread.Post(() =>

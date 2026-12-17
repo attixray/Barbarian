@@ -40,12 +40,25 @@ internal sealed partial class DesktopUi
         };
         TitleBar.Color = Mix(Background.Color, accent, tint * (dark ? .10 : .13));
         Selected.Color = Mix(Surface.Color, accent, tint * (dark ? .15 : .12));
+        UpdateGlass();
 
         if (Application.Current?.Styles.OfType<FluentTheme>().FirstOrDefault() is { } fluent)
         {
             ApplyFluentAccent(fluent, ThemeVariant.Light, EffectiveAccent(false));
             ApplyFluentAccent(fluent, ThemeVariant.Dark, EffectiveAccent(true));
         }
+    }
+
+    private const double GlassOpacity = .8;
+
+    private void UpdateGlass()
+    {
+        var alpha = Settings.Background == BackgroundImage.None ? 1 : GlassOpacity;
+        GlassSurface.Color = Translucent(Surface.Color, alpha);
+        GlassSelected.Color = Translucent(Selected.Color, alpha);
+        GlassConsole.Color = Translucent(Console.Color, alpha);
+
+        static Color Translucent(Color color, double alpha) => Color.FromArgb((byte)Math.Round(alpha * 255), color.R, color.G, color.B);
     }
 
     private Color EffectiveAccent(bool dark)

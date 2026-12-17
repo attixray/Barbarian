@@ -126,6 +126,10 @@ public sealed class WorkflowCoreTests
         restored.VisibleProfiles = 0;
         store.Save(restored);
         Assert.Equal(UserSettings.DefaultVisibleProfiles, new SettingsStore(data.Path).Load().VisibleProfiles);
+        restored.VisibleProfiles = 50;
+        store.Save(restored);
+        Assert.Equal(UserSettings.MaxVisibleProfiles, new SettingsStore(data.Path).Load().VisibleProfiles);
+        Assert.Equal(12, UserSettings.MaxVisibleProfiles);
         restored.VisibleProfiles = 7;
 
         restored.LaunchWhenFinished = false;

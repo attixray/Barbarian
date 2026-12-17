@@ -94,6 +94,7 @@ public sealed partial class MainWindow : Window
         error = store.LoadError;
 
         profileRows.SizeChanged += (_, _) => ApplyProfileViewport();
+        SizeChanged += (_, _) => ApplyProfileViewport();
         RefreshLayout();
         runner.RunStarted += RunStarted;
         runner.RunFinished += RunFinished;
@@ -349,7 +350,7 @@ public sealed partial class MainWindow : Window
         var tools = ui.IconButton("More", Localize("Current settings actions", "Aktuális beállítások műveletei"));
         tools.Flyout = UtilityMenu(() => Settings.WorkingSettings, CurrentName, BariOperation.GenerateSolution, BariOperation.Clean);
         DesktopUi.Add(current, tools, 0, 4);
-        var logHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        var logHeader = compactLogHeader = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         toggleLog.HorizontalAlignment = HorizontalAlignment.Stretch;
         logHeader.Children.Add(toggleLog);
         DesktopUi.Describe(expandLog, Localize("Open build log window", "Buildnapló megnyitása külön ablakban"));
@@ -358,6 +359,7 @@ public sealed partial class MainWindow : Window
         logs.Children.Add(logHeader);
         DesktopUi.Add(logs, compactLog.Control, 1);
         logPanel = SectionFrame(logs);
+        logPanel.SizeChanged += (_, _) => ApplyProfileViewport();
 
         var status = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 8 };
         status.Children.Add(statusIcon);
@@ -366,7 +368,7 @@ public sealed partial class MainWindow : Window
         footer.Children.Add(status);
         footer.Children.Add(cleanupStatus);
 
-        var layout = new Grid
+        var layout = mainLayout = new Grid
         {
             RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*,Auto"),
             RowSpacing = 8,

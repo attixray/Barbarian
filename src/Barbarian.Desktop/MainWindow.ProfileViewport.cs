@@ -10,6 +10,11 @@ namespace Barbarian.Desktop;
 public sealed partial class MainWindow
 {
     private ScrollViewer? profileScroll;
+    private Grid? mainLayout;
+    private Grid? compactLogHeader;
+
+    /// <summary>Lines of build output that stay visible below the profile list when the log is expanded.</summary>
+    private const int MinimumLogLines = 2;
 
     /// <summary>A handle under the profile list. Dragging it snaps the list to show a whole number of rows.</summary>
     private Control CreateProfileResizeGrip()
@@ -103,7 +108,37 @@ public sealed partial class MainWindow
         var count = Math.Clamp(Settings.VisibleProfiles, 1, Math.Max(1, rows.Count));
         var extent = rows.Count == 0 ? 0 : ProfileExtent(count);
         // Before the first layout pass rows have no size yet, so estimate from the font size.
-        profileScroll.MaxHeight = extent > 0 ? extent : EstimatedProfileExtent(count);
+        var wanted = extent > 0 ? extent : EstimatedProfileExtent(count);
+        if (AvailableProfileHeight() is { } available && extent > 0 && extent > available)
+        {
+            // Show as many whole rows as fit above the log, at least one, and scroll the rest.
+            var fitting = 1;
+            while (fitting < count && ProfileExtent(fitting + 1) <= available)
+                fitting++;
+            wanted = ProfileExtent(fitting);
+        }
+        if (Math.Abs(profileScroll.MaxHeight - wanted) > .5)
+            profileScroll.MaxHeight = wanted;
+    }
+
+    /// <summary>
+    /// How tall the profile list may be so the build log below keeps its header and, when expanded,
+    /// a couple of output lines; the list scrolls beyond that. Null before the first layout pass.
+    /// </summary>
+    private double? AvailableProfileHeight()
+    {
+        if (profileScroll is not { Bounds.Height: > 0 } scroll || logPanel is not { } log || compactLogHeader is not { } header
+            || mainLayout is not { Bounds.Height: > 0 } layout || layout.RowDefinitions.Count != 5)
+            return null;
+        // The log row takes what is left, so measure what the log needs instead of what it got.
+        var logNeeds = log.Padding.Top + log.Padding.Bottom + log.BorderThickness.Top + log.BorderThickness.Bottom
+            + header.DesiredSize.Height
+            + (Settings.LogExpanded ? compactLog.ChromeHeight + compactLog.ConsoleHeight(MinimumLogLines) : 0);
+        var others = 0.0;
+        foreach (var index in new[] { 0, 1, 2, 4 })
+            others += layout.RowDefinitions[index].ActualHeight;
+        var spacing = layout.RowSpacing * (layout.RowDefinitions.Count - 1);
+        return scroll.Bounds.Height + layout.Bounds.Height - others - spacing - logNeeds;
     }
 
     private double ProfileExtent(int count)

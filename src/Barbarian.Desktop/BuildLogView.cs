@@ -37,6 +37,13 @@ internal sealed class BuildLogView : IDisposable
 
     internal Grid Control { get; }
 
+    /// <summary>The height the console needs to show <paramref name="lines"/> lines of output.</summary>
+    internal double ConsoleHeight(int lines) => lines * output.FontSize * 1.4 + output.Margin.Top + output.Margin.Bottom;
+
+    /// <summary>The height of everything but the console: the filter toolbar and the status line.</summary>
+    internal double ChromeHeight => Control.Children.OfType<Control>().Where(child => Grid.GetRow(child) != 1)
+        .Sum(child => child.IsVisible ? child.DesiredSize.Height : 0);
+
     internal BuildLogView(DesktopUi ui, Window owner, bool compact, Action<bool>? expand = null)
     {
         this.ui = ui;
@@ -88,7 +95,7 @@ internal sealed class BuildLogView : IDisposable
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            Background = ui.Console,
+            Background = compact ? ui.GlassConsole : ui.Console,
             Content = output
         };
 

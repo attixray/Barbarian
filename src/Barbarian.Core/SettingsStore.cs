@@ -190,9 +190,13 @@ public sealed class SettingsStore
         {
             settings.FontSize = 14;
         }
-        if (settings.VisibleProfiles is < 1 or > UserSettings.MaxVisibleProfiles)
+        if (settings.VisibleProfiles < 1)
         {
             settings.VisibleProfiles = UserSettings.DefaultVisibleProfiles;
+        }
+        else if (settings.VisibleProfiles > UserSettings.MaxVisibleProfiles)
+        {
+            settings.VisibleProfiles = UserSettings.MaxVisibleProfiles;
         }
         if (!Enum.IsDefined(settings.Background))
         {

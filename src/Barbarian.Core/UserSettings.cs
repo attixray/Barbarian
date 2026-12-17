@@ -46,7 +46,7 @@ public sealed class UserSettings
 
     public const int DefaultVisibleProfiles = 4;
 
-    public const int MaxVisibleProfiles = 50;
+    public const int MaxVisibleProfiles = 12;
 
     /// <summary>How many saved profiles fit in the list before it scrolls.</summary>
     public int VisibleProfiles { get; set; } = DefaultVisibleProfiles;
