@@ -77,7 +77,7 @@ dotnet run --project src/Barbarian.Desktop
 Use PowerShell 7 to build the self-contained Windows installer and update feed.
 
 ```powershell
-./scripts/Pack.ps1 -Version 1.0.6
+./scripts/Pack.ps1 -Version 1.0.7
 ```
 
 The installer, portable ZIP and Velopack packages are written to `artifacts/releases`.

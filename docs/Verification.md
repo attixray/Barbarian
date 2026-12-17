@@ -1,5 +1,10 @@
 # Windows x64 verification
 
+## Barbarian 1.0.7 release
+
+- Moved the MIT license and third-party licenses to the bottom of the About page so the face in its picture stays visible. Captured the page at the default Settings size in Dark (English) and Light (Hungarian). The heading, license controls and Close button stayed readable while the face and the middle of the picture showed through a lighter veil. The expanded license still scrolls.
+- The Release build completed with zero warnings and errors. All 118 automated tests passed.
+
 ## Barbarian 1.0.6 release
 
 - Ran the Debug build against a real Suite checkout with isolated settings. Dragging the handle under **Saved profiles** snapped the list from four rows to two and, after a drag of about one and a half rows, to three. Double-clicking showed all four. The handle turned the accent color with its tooltip on hover. `visibleProfiles` was saved and restored after a restart.
