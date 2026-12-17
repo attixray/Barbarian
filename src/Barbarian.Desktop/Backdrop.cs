@@ -40,7 +40,7 @@ internal static class Backdrop
         return Layer(bitmap, veil, content, HorizontalAlignment.Center);
     }
 
-    /// <summary>The About page picture, faded more strongly where the text sits at the top and behind the Close button at the bottom.</summary>
+    /// <summary>The About page picture, faded strongly behind the heading at the top and the licenses and Close button at the bottom, and lightly over the face in between.</summary>
     internal static Control WrapAbout(DesktopUi ui, Control content)
     {
         if (Load(AboutResource) is not { } bitmap)
@@ -52,10 +52,12 @@ internal static class Backdrop
             EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
             GradientStops =
             {
-                new GradientStop(WithAlpha(ui.Background.Color, .93), 0),
-                new GradientStop(WithAlpha(ui.Background.Color, .82), .5),
-                new GradientStop(WithAlpha(ui.Background.Color, .35), .76),
-                new GradientStop(WithAlpha(ui.Background.Color, .85), .92),
+                new GradientStop(WithAlpha(ui.Background.Color, .92), 0),
+                new GradientStop(WithAlpha(ui.Background.Color, .86), .2),
+                new GradientStop(WithAlpha(ui.Background.Color, .5), .31),
+                new GradientStop(WithAlpha(ui.Background.Color, .35), .5),
+                new GradientStop(WithAlpha(ui.Background.Color, .4), .66),
+                new GradientStop(WithAlpha(ui.Background.Color, .84), .76),
                 new GradientStop(WithAlpha(ui.Background.Color, .9), 1)
             }
         };

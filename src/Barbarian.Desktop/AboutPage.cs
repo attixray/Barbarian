@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace Barbarian.Desktop;
 
@@ -45,7 +46,8 @@ internal static class AboutPage
             HorizontalContentAlignment = HorizontalAlignment.Stretch, Content = license
         };
         DesktopUi.Describe(terms, licenseTitle, ui.T("Read the license included with this copy.", "A mellékelt licencszöveg megjelenítése."));
-        body.Children.Add(terms);
+        var legal = DesktopUi.Vertical(12);
+        legal.Children.Add(terms);
 
         var thirdPartyTitle = ui.T("Third-party licenses", "Külső összetevők licencei");
         var browse = ui.Button(ui.T("Browse licenses", "Licencek böngészése"));
@@ -54,7 +56,19 @@ internal static class AboutPage
         var thirdParty = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 10 };
         thirdParty.Children.Add(ui.Text(thirdPartyTitle));
         DesktopUi.Add(thirdParty, browse, 0, 1);
-        body.Children.Add(thirdParty);
-        return body;
+        legal.Children.Add(thirdParty);
+
+        // Keep the licenses at the bottom so the picture behind the page stays visible between the two groups.
+        var page = new Grid { RowDefinitions = new RowDefinitions("Auto,*,Auto"), RowSpacing = 12, Children = { body } };
+        DesktopUi.Add(page, legal, 2);
+        page.AttachedToVisualTree += (_, _) =>
+        {
+            if (page.FindAncestorOfType<ScrollViewer>() is not { } scroll)
+                return;
+            void Fit() => page.MinHeight = Math.Max(0, scroll.Viewport.Height - scroll.Padding.Top - scroll.Padding.Bottom);
+            scroll.PropertyChanged += (_, e) => { if (e.Property == ScrollViewer.ViewportProperty) Fit(); };
+            Fit();
+        };
+        return page;
     }
 }
