@@ -325,7 +325,7 @@ public sealed partial class MainWindow : Window
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            MaxHeight = EstimatedProfileExtent(Settings.VisibleProfiles),
+            Height = EstimatedProfileExtent(Settings.VisibleProfiles),
             Content = profileRows
         };
 

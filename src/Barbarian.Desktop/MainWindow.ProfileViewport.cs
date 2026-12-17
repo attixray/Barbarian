@@ -87,26 +87,26 @@ public sealed partial class MainWindow
 
     private int NearestProfileCount(double height)
     {
-        if (rows.Count == 0)
+        if (ProfileExtent(1) <= 0)
             return Settings.VisibleProfiles;
         var best = 1;
-        for (var count = 2; count <= rows.Count; count++)
+        for (var count = 2; count <= UserSettings.MaxVisibleProfiles; count++)
         {
             if (Math.Abs(ProfileExtent(count) - height) < Math.Abs(ProfileExtent(best) - height))
                 best = count;
         }
-
-        // Dragging past the last row keeps a larger choice, so profiles added later stay visible.
-        return best == rows.Count && height > ProfileExtent(best) ? Math.Max(best, Settings.VisibleProfiles) : best;
+        return best;
     }
 
-    /// <summary>Limits the list to the chosen number of rows; any further rows scroll.</summary>
+    /// <summary>
+    /// Sizes the list area to the chosen number of rows, up to 12, even with fewer profiles; further rows scroll.
+    /// </summary>
     private void ApplyProfileViewport()
     {
         if (profileScroll is null)
             return;
-        var count = Math.Clamp(Settings.VisibleProfiles, 1, Math.Max(1, rows.Count));
-        var extent = rows.Count == 0 ? 0 : ProfileExtent(count);
+        var count = Math.Clamp(Settings.VisibleProfiles, 1, UserSettings.MaxVisibleProfiles);
+        var extent = ProfileExtent(count);
         // Before the first layout pass rows have no size yet, so estimate from the font size.
         var wanted = extent > 0 ? extent : EstimatedProfileExtent(count);
         if (AvailableProfileHeight() is { } available && extent > 0 && extent > available)
@@ -117,8 +117,8 @@ public sealed partial class MainWindow
                 fitting++;
             wanted = ProfileExtent(fitting);
         }
-        if (Math.Abs(profileScroll.MaxHeight - wanted) > .5)
-            profileScroll.MaxHeight = wanted;
+        if (Math.Abs(profileScroll.Height - wanted) > .5 || double.IsNaN(profileScroll.Height))
+            profileScroll.Height = wanted;
     }
 
     /// <summary>
@@ -141,10 +141,19 @@ public sealed partial class MainWindow
         return scroll.Bounds.Height + layout.Bounds.Height - others - spacing - logNeeds;
     }
 
+    /// <summary>The height of <paramref name="count"/> rows; rows beyond the saved profiles use their average pitch.</summary>
     private double ProfileExtent(int count)
     {
-        var last = rows[Math.Min(count, rows.Count) - 1].Border;
-        return last.Bounds.Height <= 0 ? 0 : last.Bounds.Bottom + last.Margin.Bottom;
+        if (rows.Count == 0 || rows[^1].Border.Bounds.Height <= 0)
+            return 0;
+        var last = rows[^1].Border;
+        var all = last.Bounds.Bottom + last.Margin.Bottom;
+        if (count <= rows.Count)
+        {
+            var row = rows[count - 1].Border;
+            return row.Bounds.Bottom + row.Margin.Bottom;
+        }
+        return all + (count - rows.Count) * all / rows.Count;
     }
 
     private double EstimatedProfileExtent(int count) => Math.Max(1, count) * (Settings.FontSize + 28);
