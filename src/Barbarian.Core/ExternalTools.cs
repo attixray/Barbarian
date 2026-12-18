@@ -165,7 +165,11 @@ public static class ExternalTools
         }
 
         var product = settings.Product.Trim();
-        if (settings.SolutionVariant != BariSolutionVariant.WithoutTests)
+        // Automatic prefers the tests solution only for profiles that run tests; otherwise a stale
+        // -withtests.sln left over from another profile would be opened for a test-free profile.
+        var tryWithTests = settings.SolutionVariant == BariSolutionVariant.WithTests ||
+            (settings.SolutionVariant == BariSolutionVariant.Automatic && settings.RunTestsAfterBuild);
+        if (tryWithTests)
         {
             var withTests = FindFile(target, product + "-withtests.sln", ".sln");
             if (withTests.IsAvailable || settings.SolutionVariant == BariSolutionVariant.WithTests)
@@ -174,7 +178,18 @@ public static class ExternalTools
             }
         }
 
-        return FindFile(target, product + ".sln", ".sln");
+        var plain = FindFile(target, product + ".sln", ".sln");
+        if (!plain.IsAvailable && settings.SolutionVariant == BariSolutionVariant.Automatic && !tryWithTests)
+        {
+            // bari may generate only the tests solution for a product that declares tests.
+            var withTests = FindFile(target, product + "-withtests.sln", ".sln");
+            if (withTests.IsAvailable)
+            {
+                return withTests;
+            }
+        }
+
+        return plain;
     }
 
     public static void OpenSolution(LaunchTarget solution)

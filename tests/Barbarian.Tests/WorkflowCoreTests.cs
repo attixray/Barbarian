@@ -306,10 +306,12 @@ public sealed class WorkflowCoreTests
         Assert.False(ExternalTools.ResolveProduct(root.Path, settings, product).IsAvailable);
 
         Assert.False(ExternalTools.ResolveSolution(root.Path, settings).IsAvailable);
-        File.WriteAllText(plain, "");
-        Assert.Equal(plain, ExternalTools.ResolveSolution(root.Path, settings).Path);
         File.WriteAllText(withTests, "");
         Assert.Equal(withTests, ExternalTools.ResolveSolution(root.Path, settings).Path);
+        File.WriteAllText(plain, "");
+        Assert.Equal(plain, ExternalTools.ResolveSolution(root.Path, settings).Path);
+        Assert.Equal(plain, ExternalTools.ResolveSolution(root.Path, settings).Path);
+        Assert.Equal(withTests, ExternalTools.ResolveSolution(root.Path, settings with { RunTestsAfterBuild = true }).Path);
         File.WriteAllText(custom, "");
         Assert.Equal(custom, ExternalTools.ResolveSolution(root.Path, settings with { SolutionOverride = "generated.12.sln" }).Path);
         Assert.False(ExternalTools.ResolveSolution(otherRoot.Path, settings).IsAvailable);
